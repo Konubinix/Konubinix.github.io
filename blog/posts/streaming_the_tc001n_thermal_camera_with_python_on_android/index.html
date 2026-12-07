@@ -57,12 +57,12 @@
 <!--endtoc-->
 <h2 id="why">Why a python driver at all</h2>
 <p>The Kotlin app already streams. It is a single <code>v1.0.0</code> release that hard-codes
-the frame geometry — the 384-vs-392 mismatch that took a <a class="internal-link" href="/blog/posts/making_the_topdon_tc001n_thermal_camera_stream_on_android/">patched fork</a> to clear —
+the frame geometry — the 384-vs-392 mismatch that took a <a class="internal-link" href="/blog/new-posts/making_the_topdon_tc001n_thermal_camera_stream_on_android/">patched fork</a> to clear —
 so doing anything further with it means forking it and living in its build.</p>
 <p>Either way is real work. Extending that fork or writing a UVC driver from
 scratch are both a significant amount of coding, in the same ballpark of
 effort. When the effort is comparable, the platform is what decides.</p>
-<p>And that tips it. A <a class="internal-link" href="/blog/posts/a_python_runtime_on_android/">python runtime on Android</a> is already running on the phone,
+<p>And that tips it. A <a class="internal-link" href="/blog/new-posts/a_python_runtime_on_android/">python runtime on Android</a> is already running on the phone,
 with <code>usb4a</code>, <code>numpy</code>, <code>opencv</code> and Kivy — and it carries what a Kotlin build
 cannot: drop a <code>.py</code> in the sdcard and it reloads, drive it live from the PC
 over <a target="_blank" href="/braindump/posts/rpyc/?title=rpyc#">rpyc</a>. That feedback loop is what makes the runtime a joy to work in. So
@@ -71,7 +71,7 @@ else&rsquo;s build.</p>
 <p>One fact decides whether that choice is even open. Android&rsquo;s Java USB Host API
 exposes bulk and control transfers but <strong>not</strong> isochronous ones — the wall most
 &ldquo;UVC from Python&rdquo; attempts hit. The TC001N&rsquo;s streaming endpoint, read straight
-from its <a class="internal-link" href="/blog/posts/making_the_topdon_tc001n_thermal_camera_stream_on_android/">descriptors</a> (<code>07 05 81 02 00 02 00</code>), is endpoint <code>0x81</code>, attribute
+from its <a class="internal-link" href="/blog/new-posts/making_the_topdon_tc001n_thermal_camera_stream_on_android/">descriptors</a> (<code>07 05 81 02 00 02 00</code>), is endpoint <code>0x81</code>, attribute
 <code>0x02</code> — <strong>bulk</strong>. So the camera sits on the right side of that wall, and a pure
 pyjnius driver is feasible. This note proves it before any app is built.</p>
 <p>The negotiation we have to reproduce is the standard UVC handshake — claim the
@@ -79,7 +79,7 @@ interface, PROBE and COMMIT a format, then read frames off the bulk endpoint:</p
 <div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>https://ipfs.konubinix.eu/p/bafkreig7hskttejoh4y42hx276mfbuplguy27iuqrbo7z6i75iamisixbm?uvc_handshake.png
 </span></span></code></pre></div><h2 id="constants">The constants are the camera&rsquo;s own descriptors</h2>
 <p>Every magic number below was read from the device, not guessed. The UVC node
-is <code>2bdf:0102</code> — the second identity the camera takes after its <a class="internal-link" href="/blog/posts/making_the_topdon_tc001n_thermal_camera_stream_on_android/">two-stage USB
+is <code>2bdf:0102</code> — the second identity the camera takes after its <a class="internal-link" href="/blog/new-posts/making_the_topdon_tc001n_thermal_camera_stream_on_android/">two-stage USB
 mode-switch</a>, so the driver must wait for <code>0102</code>, never <code>0106</code>. Its
 VideoControl header lists the VideoStreaming interface as number <code>1</code>. The
 uncompressed format index <code>1</code> is YUY2, and within it frame index <code>1</code> is the
@@ -116,7 +116,7 @@ a filter for the settled identity, returning nothing until <code>0102</code> is 
 </span></span><span style="display:flex;"><span>    <span style="color:#cf222e">return</span> <span style="color:#cf222e">None</span>
 </span></span></code></pre></div><h2 id="permission">Getting permission the way the Arduino did</h2>
 <p>Android gates USB host access behind a runtime dialog. We don&rsquo;t re-solve that:
-the <a class="internal-link" href="/blog/posts/a_python_runtime_on_android/#1f4fc0a4-ceff-4973-9e09-a2bd5d9b3670">Arduino experiment</a> already drove <code>usb4a</code>&rsquo;s permission flow, where the
+the <a class="internal-link" href="/blog/new-posts/a_python_runtime_on_android/#1f4fc0a4-ceff-4973-9e09-a2bd5d9b3670">Arduino experiment</a> already drove <code>usb4a</code>&rsquo;s permission flow, where the
 request fires a dialog and the caller has to come back after the user accepts.
 We mirror it — hold permission and proceed, or request it and ask to be re-run.</p>
 <div class="konix-block-name-marker" data-name="spike-permission"></div>
