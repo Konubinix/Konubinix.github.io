@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html><title>debug health of my ipfs swarm</title>
+
+
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="google-site-verification" content="bLmaFyyXugiCqSup-eIIIx0B4CngtdF_svyMMKQbS5E" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=10, minimum-scale=0.5, user-scalable=yes">
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<script src="https://hypothes.is/embed.js" async></script>
+
+
+<link rel="stylesheet" href="/braindump/css/main.min.4f3090a3bf75683cee14c9b72a492acfc7916ceea6d50266e578d4806d6573ca.css"/>
+
+<link rel="stylesheet" href="/braindump/css/links.min.4bf1990b213fb76d2a66153dc6ef9a57d49f536c6baf6e7f19a7948470a38141.css"/>
+
+<link rel="stylesheet" href="/braindump/css/konubinix.min.cf2d0f36945178c647979ee68f1830892e06aa3d481d8913728b5c7462b97f6e.css"/>
+
+<link rel="stylesheet" href="https://ipfs.konubinix.eu/p/QmQFVQS89fv1XUNFcjwCKDePzckuT9kpuAVNYUwNdEfYcv/css/all.css"/>
+<link rel="shortcut icon" href="https://ipfs.konubinix.eu/p/bafkreicqn4vs2dxbyymucymkjuz7xt5rhe65xozti6lwo5hblwlq4vnfhi?a.png" type="image/x-icon" />
+
+<body><header>
+  <div>
+	<a href="/braindump//"><h5 class="site-title">Konubinix&#39; opinionated web of thoughts</h5></a>
+  </div>
+  <span>
+	<a href="/blog/"><i class="icon fas fa-blog"></i></a>
+	<a href="/braindump/posts/"><i class="icon fas fa-brain"></i></a>
+    <a href="mailto:konubinixweb@gmail.com"><i class="icon fas fa-envelope-square"></i></a>
+    <a href="https://github.com/konubinix"><i class="icon fab fa-github-square"></i></a>
+    <a href="https://linkedin.com/in/samuel-loury-61259040"><i class="icon fab fa-linkedin"></i></a>
+	<a href="/braindump/index.xml"><i class="icon fas fa-rss-square"></i></a>
+	<a href="/braindump/tags/"><i class="icon fa fa-tag"></i></a>
+	<a href="/braindump/braindump_search"><i class="icon fa fa-search"></i></a>
+  </span>
+</header>
+
+<div class="grid-container">
+  <div class="grid">
+    <div class="page" data-level="1">
+      <div class="content">
+		<p class="lead">
+        <h1>Debug Health of My Ipfs Swarm</h1>
+		<span class="badge badge-pill badge-warning"><a href="/braindump/tags/fleeting/">Fleeting</a></span></p>
+        <dl>
+<dt>what</dt>
+<dd>the health of my <a href="/braindump/new-posts/ipfs/">ipfs</a> swarm, debugged</dd>
+<dt>tl;dr</dt>
+<dd>on Oct 07 morning, gooseberry&rsquo;s ipfs read a stale sda1 mount, its SMART-clean USB disk having
+disconnected at 05:56 and come back as sdb; 95 aborts on roddenberry&rsquo;s USB disk hit a write, and it has
+301 reallocated and 704 pending sectors.</dd>
+</dl>
+<div class="ox-hugo-toc toc">
+<div class="heading">Table of Contents</div>
+<ul>
+<li><a href="#4922b875-ccd9-42b2-90fc-c2bf54731393">symptom</a></li>
+<li><a href="#68982e43-2d6e-4377-a540-3527dc777306">swarm peers</a></li>
+<li><a href="#7e2aff84-9898-4f5b-b2ef-584d04b3d3c9">ipfs status</a></li>
+<li><a href="#d82b7e4c-27f0-45d4-9403-30ad1393b161">the failing block, allocation by allocation</a></li>
+<li><a href="#6cdaa637-d23a-4e10-bf5e-6d6e805d459f">reading a SMART report</a></li>
+<li><a href="#a491cdfe-7ae6-410d-bb79-2dfec7bb6ba4">gooseberry</a></li>
+<li><a href="#9f716059-aa12-455e-8b6c-19aa3562e19f">roddenberry</a></li>
+<li><a href="#f5fe77e7-4b84-4d65-b23c-46dc88e04707">elderberry</a></li>
+<li><a href="#notes-linking-here">Notes linking here</a></li>
+<li><a href="#permalink">Permalink</a></li>
+</ul>
+</div>
+<!--endtoc-->
+<h2 id="4922b875-ccd9-42b2-90fc-c2bf54731393">symptom</h2>
+<div class="konix-block-name-marker" data-name="symptom"></div>
+<p><a id="code-snippet--symptom"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#cf222e">for</span> i in <span style="color:#cf222e">$(</span>seq 10<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">do</span>
+</span></span><span style="display:flex;"><span>    curl -s http://home/stack-index/ <span style="color:#1f2328">|</span> head -n <span style="color:#0550ae">1</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">done</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>failed to resolve https://ipfs.konubinix.eu/p/bafybeihjerjrbbpsh2dwasvnv2e5i7tf5ojvzry7a3vunxl45dimn2kjf4/: open /data/ipfs/blocks/SL/CIQOSJCTCCC7EPUHMBFK3LUJ2R7GL24TLTDR6BXLI3OXZ2GQY3UUSLY.data: input/output error: retrieval: no providers found for the CID (phase: path resolution)
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>failed to resolve https://ipfs.konubinix.eu/p/bafybeihjerjrbbpsh2dwasvnv2e5i7tf5ojvzry7a3vunxl45dimn2kjf4/: open /data/ipfs/blocks/SL/CIQOSJCTCCC7EPUHMBFK3LUJ2R7GL24TLTDR6BXLI3OXZ2GQY3UUSLY.data: input/output error: retrieval: no providers found for the CID (phase: path resolution)
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>on Nov 11 the user saw the gateway failing again; the same block, called anew, keeps the Oct 07 result.</dd>
+</dl>
+<!--listend-->
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span><span style="display:flex;"><span>&lt;!DOCTYPE html&gt;
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>on Nov 11, stack-index answered 10 times out of 10.</dd>
+<dt>what</dt>
+<dd>the user saw two CIDs fail on the ingress 192.168.2.14, which round-robins over the nodes.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="symptom-ingress"></div>
+<p><a id="code-snippet--symptom-ingress"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>    <span style="color:#cf222e">for</span> cid in bafkreibqd44vn7vk4b77k5tlw54whtxmxo4a7qxmk5kx25k2ffrjuihp4y <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>               bafkreidb27hm7lxdl5cje5i7qmp2wizomjruvdtzeon2bfo6jjhqv4jk5i
+</span></span><span style="display:flex;"><span>    <span style="color:#cf222e">do</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#cf222e">for</span> i in <span style="color:#cf222e">$(</span>seq 10<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#cf222e">do</span>
+</span></span><span style="display:flex;"><span>            curl -s --max-time <span style="color:#0550ae">30</span> -o /tmp/symptom-ingress -w <span style="color:#0a3069">&#34;</span><span style="color:#0a3069">${</span><span style="color:#953800">cid</span><span style="color:#1f2328">:</span><span style="color:#953800">0</span><span style="color:#1f2328">:</span><span style="color:#953800">16</span><span style="color:#0a3069">}</span><span style="color:#0a3069"> %{http_code} %{time_total}s &#34;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>http://192.168.2.14/ipfs/<span style="color:#953800">$cid</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>            file -b /tmp/symptom-ingress <span style="color:#1f2328">|</span> cut -c 1-60
+</span></span><span style="display:flex;"><span>        <span style="color:#cf222e">done</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#cf222e">done</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.097047s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.065507s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.004931s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.004477s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.033643s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.104987s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.004756s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.004780s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.004831s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreibqd44vn7v 200 0.004796s PNG image data, 1136 x 346, 8-bit/color RGB, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.004339s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.056578s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.032512s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.064873s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.003343s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.003065s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.003212s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.002791s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.003080s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span><span style="display:flex;"><span>bafkreidb27hm7lx 200 0.002822s PNG image data, 817 x 288, 8-bit colormap, non-interlaced
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>minutes after the user&rsquo;s failure, both CIDs came back as PNGs 20 times out of 20, each in under 30 ms.</dd>
+<dt>therefore</dt>
+<dd>the failure is intermittent, or gone once a node fetched the block; a curl after it cannot see it.</dd>
+</dl>
+<h2 id="68982e43-2d6e-4377-a540-3527dc777306">swarm peers</h2>
+<div class="konix-block-name-marker" data-name="swarm-peers"></div>
+<p><a id="code-snippet--swarm-peers"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ipfs swarm peers
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>/ip4/192.168.2.14/tcp/4001/p2p/12D3KooWPus3L2qxYHBHnbjomrbU7VouFZiRCaLjwL86ExNz8yCJ
+</span></span><span style="display:flex;"><span>/ip4/192.168.2.20/tcp/4001/p2p/12D3KooWCRRAVNKmzLNpyXEHcasxT94jyaEjM3Pa4ZRphrbxtbxc
+</span></span><span style="display:flex;"><span>/ip4/192.168.2.21/tcp/4001/p2p/12D3KooWPdDokC7pjrKghj1Bsz3B9dfWbCgzjr4n61SHLW5FPKiP
+</span></span><span style="display:flex;"><span>/ip4/192.168.2.25/tcp/4001/p2p/12D3KooWEMZbfQu8BContbyftXAo5BCF5pJvfb1ASdF74Ns5rvAu
+</span></span></code></pre></div><h2 id="7e2aff84-9898-4f5b-b2ef-584d04b3d3c9">ipfs status</h2>
+<div class="konix-block-name-marker" data-name="ipfs-status"></div>
+<p><a id="code-snippet--ipfs-status"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>nd status ipfs <span style="color:#1f2328">|</span> sed -n <span style="color:#0a3069">&#39;/^Allocations/,$p&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Allocations
+</span></span><span style="display:flex;"><span>ID        Node ID   Task Group  Version  Desired  Status   Created    Modified
+</span></span><span style="display:flex;"><span>fea67534  5588602c  ipfs        256      run      running  16d6h ago  16d1h ago
+</span></span><span style="display:flex;"><span>d5ff484b  64d94983  ipfs        256      run      pending  16d6h ago  16d6h ago
+</span></span><span style="display:flex;"><span>0abf3416  9c79b537  ipfs        256      run      running  25d3h ago  25d3h ago
+</span></span><span style="display:flex;"><span>f925f0a6  3858cf5d  ipfs        256      run      running  25d3h ago  25d3h ago
+</span></span><span style="display:flex;"><span>feae9c17  73403049  ipfs        256      run      running  25d3h ago  25d3h ago
+</span></span></code></pre></div><h2 id="d82b7e4c-27f0-45d4-9403-30ad1393b161">the failing block, allocation by allocation</h2>
+<div class="konix-block-name-marker" data-name="block-per-alloc"></div>
+<p><a id="code-snippet--block-per-alloc"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#cf222e">for</span> alloc in 402b25af 8884e15b a2c73623 ffe12ed3
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">do</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#6639ba">echo</span> <span style="color:#0a3069">&#34;</span><span style="color:#0a3069">${</span><span style="color:#953800">alloc</span><span style="color:#0a3069">}</span><span style="color:#0a3069">: </span><span style="color:#cf222e">$(</span>timeout <span style="color:#0550ae">30</span> nd alloc <span style="color:#6639ba">exec</span> <span style="color:#0a3069">&#34;</span><span style="color:#0a3069">${</span><span style="color:#953800">alloc</span><span style="color:#0a3069">}</span><span style="color:#0a3069">&#34;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>        ipfs block stat --offline bafybeihjerjrbbpsh2dwasvnv2e5i7tf5ojvzry7a3vunxl45dimn2kjf4 2&gt;<span style="color:#1f2328">&amp;</span><span style="color:#0550ae">1</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>        <span style="color:#1f2328">|</span> head -n 1<span style="color:#cf222e">)</span><span style="color:#0a3069">&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">done</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>402b25af: Key: bafybeihjerjrbbpsh2dwasvnv2e5i7tf5ojvzry7a3vunxl45dimn2kjf4
+</span></span><span style="display:flex;"><span>8884e15b: Key: bafybeihjerjrbbpsh2dwasvnv2e5i7tf5ojvzry7a3vunxl45dimn2kjf4
+</span></span><span style="display:flex;"><span>a2c73623: Key: bafybeihjerjrbbpsh2dwasvnv2e5i7tf5ojvzry7a3vunxl45dimn2kjf4
+</span></span><span style="display:flex;"><span>ffe12ed3: Error: error loading plugins: open /data/ipfs/config: input/output error
+</span></span></code></pre></div><h2 id="6cdaa637-d23a-4e10-bf5e-6d6e805d459f">reading a SMART report</h2>
+<dl>
+<dt>what</dt>
+<dd>a USB disk, in this note, is a drive inside its USB enclosure, as its host sees it.</dd>
+<dt>what</dt>
+<dd><code>smartctl -H</code> prints the drive&rsquo;s own verdict, failing meaning failed or predicting its own
+failure within 24 hours<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>.</dd>
+<dt>what</dt>
+<dd>an attribute fails once its normalized VALUE falls to its THRESH, and a failed Pre-fail attribute
+means failure is imminent<sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup>.</dd>
+<dt>what</dt>
+<dd>attribute 5 counts the bad sectors found and reallocated<sup id="fnref:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup>.</dd>
+<dt>what</dt>
+<dd>attribute 197 counts pending sectors, waiting to be reallocated after unrecoverable read
+errors<sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup>.</dd>
+<dt>what</dt>
+<dd>attribute 199 counts errors in data transfer over the interface cable<sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup>.</dd>
+<dt>who</dt>
+<dd>Backblaze recorded each day the SMART stats of the 67,814 drives in its data center, in
+2016<sup id="fnref:6"><a href="#fn:6" class="footnote-ref" role="doc-noteref">6</a></sup>.
+<ul>
+<li><strong>what:</strong> Backblaze holds as a reason to investigate a raw value above zero in attribute 5, 187, 188, 197 or
+198<sup id="fnref:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup>.</li>
+<li><strong>what:</strong> in that fleet, one of those five was above zero on 76.7% of failed drives and 4.2% of working
+ones<sup id="fnref:8"><a href="#fn:8" class="footnote-ref" role="doc-noteref">8</a></sup>.</li>
+</ul>
+</dd>
+</dl>
+<h2 id="a491cdfe-7ae6-410d-bb79-2dfec7bb6ba4">gooseberry</h2>
+<h3 id="ad01f028-83ec-4724-8835-1bd7a37966af">the host of the failing allocation</h3>
+<div class="konix-block-name-marker" data-name="failing-alloc"></div>
+<p><a id="code-snippet--failing-alloc"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>nd alloc status ffe12ed3 <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;^Node Name|^\*http&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Node Name           = gooseberry
+</span></span><span style="display:flex;"><span>*http  yes      192.168.2.21:27384
+</span></span></code></pre></div><h3 id="6992fb6f-c19e-47d1-a2df-acec0daba38d">the journal</h3>
+<div class="konix-block-name-marker" data-name="gooseberry-kernel-errors"></div>
+<p><a id="code-snippet--gooseberry-kernel-errors"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry journalctl --dmesg --priority<span style="color:#0550ae">=</span>err --no-pager <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Cannot enable|I/O error, dev sda|Remounting filesystem read-only&#39;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> uniq
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Oct 07 05:56:08 gooseberry kernel: usb 4-1-port4: Cannot enable. Maybe the USB cable is bad?
+</span></span><span style="display:flex;"><span>Oct 07 05:56:08 gooseberry kernel: I/O error, dev sda, sector 1182905456 op 0x1:(WRITE) flags 0x800 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>Oct 07 05:56:08 gooseberry kernel: EXT4-fs (sda1): Remounting filesystem read-only
+</span></span></code></pre></div><h3 id="b4e43da9-3649-4a6d-b778-ea555eed8a2b">the USB disk under the ipfs volume</h3>
+<div class="konix-block-name-marker" data-name="gooseberry-ipfs-disk"></div>
+<p><a id="code-snippet--gooseberry-ipfs-disk"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#953800">volume_path</span><span style="color:#0550ae">=</span><span style="color:#0a3069">&#34;</span><span style="color:#cf222e">$(</span>nd node status -verbose d12a8a26 <span style="color:#1f2328">|</span> awk <span style="color:#0a3069">&#39;$1 == &#34;ipfs&#34; {print $NF}&#39;</span><span style="color:#cf222e">)</span><span style="color:#0a3069">&#34;</span>
+</span></span><span style="display:flex;"><span>ssh gooseberry df --output<span style="color:#0550ae">=</span>source,target <span style="color:#0a3069">&#34;</span><span style="color:#0a3069">${</span><span style="color:#953800">volume_path</span><span style="color:#0a3069">}</span><span style="color:#0a3069">&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Filesystem     Mounted on
+</span></span><span style="display:flex;"><span>/dev/sdb1      /media/sam/bobux
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="gooseberry-disks-attached"></div>
+<p><a id="code-snippet--gooseberry-disks-attached"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry journalctl --dmesg --no-pager <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Attached SCSI disk&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Oct 03 09:24:20 gooseberry kernel: sd 0:0:0:0: [sda] Attached SCSI disk
+</span></span><span style="display:flex;"><span>Oct 07 05:56:10 gooseberry kernel: sd 1:0:0:0: [sdb] Attached SCSI disk
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="ipfs-alloc-mount"></div>
+<p><a id="code-snippet--ipfs-alloc-mount"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>nd alloc <span style="color:#6639ba">exec</span> ffe12ed3 cat /proc/self/mountinfo &lt; /dev/null <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> awk <span style="color:#0a3069">&#39;$5 == &#34;/data/ipfs&#34; {print $3, $5, $(NF-1)}&#39;</span>
+</span></span><span style="display:flex;"><span>ssh gooseberry lsblk --noheadings --output NAME,MAJ:MIN,SERIAL,LABEL &lt; /dev/null
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>8:1 /data/ipfs /dev/sda1
+</span></span><span style="display:flex;"><span>sdb           8:16  X4KGT016T
+</span></span><span style="display:flex;"><span>└─sdb1        8:17             bobux
+</span></span><span style="display:flex;"><span>mmcblk0     179:0   0xab2757a1
+</span></span><span style="display:flex;"><span>├─mmcblk0p1 179:1              bootfs
+</span></span><span style="display:flex;"><span>└─mmcblk0p2 179:2              rootfs
+</span></span></code></pre></div><h3 id="904bc761-1b96-4662-952c-014ebd94556c">what happened to its USB disk</h3>
+<div class="konix-block-name-marker" data-name="gooseberry-disk-event"></div>
+<p><a id="code-snippet--gooseberry-disk-event"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry <span style="color:#0a3069">&#34;journalctl --dmesg --no-pager \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    --grep=&#39;hub_ext_port_status|USB disconnect|Direct-Access|EXT4-fs \(sd[ab]1\): (mounted|recovery)&#39; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    | uniq&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Oct 03 09:24:19 gooseberry kernel: scsi 0:0:0:0: Direct-Access     TOSHIBA  EXTERNAL_USB     0    PQ: 0 ANSI: 6
+</span></span><span style="display:flex;"><span>Oct 03 09:24:23 gooseberry kernel: EXT4-fs (sda1): mounted filesystem d137b942-35c5-491b-a0a5-f830185e937a r/w with ordered data mode. Quota mode: none.
+</span></span><span style="display:flex;"><span>Oct 03 09:24:58 gooseberry kernel: EXT4-fs (sda1): mounted filesystem d137b942-35c5-491b-a0a5-f830185e937a r/w with ordered data mode. Quota mode: none.
+</span></span><span style="display:flex;"><span>Oct 07 05:56:08 gooseberry kernel: hub 4-1:1.0: hub_ext_port_status failed (err = -71)
+</span></span><span style="display:flex;"><span>Oct 07 05:56:08 gooseberry kernel: usb 4-1.4: USB disconnect, device number 3
+</span></span><span style="display:flex;"><span>Oct 07 05:56:10 gooseberry kernel: scsi 1:0:0:0: Direct-Access     TOSHIBA  EXTERNAL_USB     0    PQ: 0 ANSI: 6
+</span></span><span style="display:flex;"><span>Oct 07 05:56:17 gooseberry kernel: EXT4-fs (sdb1): recovery complete
+</span></span><span style="display:flex;"><span>Oct 07 05:56:17 gooseberry kernel: EXT4-fs (sdb1): mounted filesystem d137b942-35c5-491b-a0a5-f830185e937a r/w with ordered data mode. Quota mode: none.
+</span></span></code></pre></div><h3 id="4c773978-603c-4e2a-b09f-834a7aac25c3">the history of USB disk errors</h3>
+<div class="konix-block-name-marker" data-name="gooseberry-disk-error-history"></div>
+<p><a id="code-snippet--gooseberry-disk-error-history"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry <span style="color:#0a3069">&#34;journalctl --list-boots --no-pager \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &amp;&amp; journalctl --dmesg --boot=all --no-pager --grep=&#39;I/O error, dev sd|Cannot enable&#39; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    | uniq --skip-fields=5 --count&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>IDX BOOT ID                          FIRST ENTRY                  LAST ENTRY
+</span></span><span style="display:flex;"><span>  0 05e894ad557a43e9b9d46d830fafc685 Sat 2026-10-03 09:24:19 CEST Wed 2026-10-07 07:31:29 CEST
+</span></span><span style="display:flex;"><span>      4 Oct 07 05:56:08 gooseberry kernel: usb 4-1-port4: Cannot enable. Maybe the USB cable is bad?
+</span></span><span style="display:flex;"><span>      1 Oct 07 05:56:08 gooseberry kernel: I/O error, dev sda, sector 1182905456 op 0x1:(WRITE) flags 0x800 phys_seg 1 prio class 2
+</span></span></code></pre></div><h3 id="35b1377d-8f9f-43dd-8c73-6c648fbaa410">the SMART of its USB disk</h3>
+<div class="konix-block-name-marker" data-name="gooseberry-smart"></div>
+<p><a id="code-snippet--gooseberry-smart"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry sudo -n smartctl -H -A -l error /dev/sdb <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;overall-health|Reallocated|Pending|Uncorrectable|CRC|Errors Logged&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>SMART overall-health self-assessment test result: PASSED
+</span></span><span style="display:flex;"><span>  5 Reallocated_Sector_Ct   0x0033   100   100   050    Pre-fail  Always       -       0
+</span></span><span style="display:flex;"><span>196 Reallocated_Event_Count 0x0032   100   100   000    Old_age   Always       -       0
+</span></span><span style="display:flex;"><span>197 Current_Pending_Sector  0x0032   100   100   000    Old_age   Always       -       0
+</span></span><span style="display:flex;"><span>198 Offline_Uncorrectable   0x0030   100   100   000    Old_age   Offline      -       0
+</span></span><span style="display:flex;"><span>199 UDMA_CRC_Error_Count    0x0032   200   200   000    Old_age   Always       -       0
+</span></span><span style="display:flex;"><span>No Errors Logged
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>gooseberry&rsquo;s drive reports no sector reallocated or pending, and no interface cable transfer error.</dd>
+</dl>
+<h3 id="5701ef53-6825-4ca4-99d3-9db82560d37b">what the USB disconnect points at</h3>
+<div class="konix-block-name-marker" data-name="gooseberry-usb-path"></div>
+<p><a id="code-snippet--gooseberry-usb-path"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry <span style="color:#0a3069">&#34;vcgencmd get_throttled \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &amp;&amp; lsusb -t \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &amp;&amp; journalctl --dmesg --no-pager \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">       --grep=&#39;usb [34]-1(\.[0-9])?: (USB disconnect|reset|Product|SerialNumber)&#39;&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>throttled=0x0
+</span></span><span style="display:flex;"><span>/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci-hcd/2p, 480M
+</span></span><span style="display:flex;"><span>/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci-hcd/1p, 5000M
+</span></span><span style="display:flex;"><span>/:  Bus 003.Port 001: Dev 001, Class=root_hub, Driver=xhci-hcd/2p, 480M
+</span></span><span style="display:flex;"><span>    |__ Port 001: Dev 002, If 0, Class=Hub, Driver=hub/4p, 480M
+</span></span><span style="display:flex;"><span>        |__ Port 002: Dev 003, If 0, Class=Human Interface Device, Driver=usbhid, 12M
+</span></span><span style="display:flex;"><span>/:  Bus 004.Port 001: Dev 001, Class=root_hub, Driver=xhci-hcd/1p, 5000M
+</span></span><span style="display:flex;"><span>    |__ Port 001: Dev 002, If 0, Class=Hub, Driver=hub/4p, 5000M
+</span></span><span style="display:flex;"><span>        |__ Port 004: Dev 004, If 0, Class=Mass Storage, Driver=usb-storage, 5000M
+</span></span><span style="display:flex;"><span>Oct 03 09:24:19 gooseberry kernel: usb 3-1: Product: USB2.1 Hub
+</span></span><span style="display:flex;"><span>Oct 03 09:24:19 gooseberry kernel: usb 4-1: Product: USB3.1 Hub
+</span></span><span style="display:flex;"><span>Oct 03 09:24:19 gooseberry kernel: usb 4-1.4: Product: EXTERNAL_USB
+</span></span><span style="display:flex;"><span>Oct 03 09:24:19 gooseberry kernel: usb 4-1.4: SerialNumber: 20241020009136F
+</span></span><span style="display:flex;"><span>Oct 03 09:24:19 gooseberry kernel: usb 3-1.2: Product: Eaton 3S
+</span></span><span style="display:flex;"><span>Oct 03 09:24:19 gooseberry kernel: usb 3-1.2: SerialNumber: Blank
+</span></span><span style="display:flex;"><span>Oct 07 05:56:08 gooseberry kernel: usb 4-1.4: USB disconnect, device number 3
+</span></span><span style="display:flex;"><span>Oct 07 05:56:09 gooseberry kernel: usb 4-1: reset SuperSpeed USB device number 2 using xhci-hcd
+</span></span><span style="display:flex;"><span>Oct 07 05:56:09 gooseberry kernel: usb 4-1.4: Product: EXTERNAL_USB
+</span></span><span style="display:flex;"><span>Oct 07 05:56:09 gooseberry kernel: usb 4-1.4: SerialNumber: 20241020009136F
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="gooseberry-old-hubs"></div>
+<p><a id="code-snippet--gooseberry-old-hubs"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry <span style="color:#0a3069">&#34;lsusb -v -s 4:2 2&gt;/dev/null \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    | grep -E &#39;idVendor|idProduct|bmAttributes|Self Powered|Bus Powered|MaxPower|wHubCharacteristic|Power switching&#39; ; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    lsusb -v -s 3:2 2&gt;/dev/null | grep -E &#39;idVendor|idProduct|Self Powered|Bus Powered|MaxPower&#39;; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    lsusb -s 3:3; lsusb -s 4:4&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>  idVendor           0x05e3 Genesys Logic, Inc.
+</span></span><span style="display:flex;"><span>  idProduct          0x0626 Hub
+</span></span><span style="display:flex;"><span>    bmAttributes         0xe0
+</span></span><span style="display:flex;"><span>      Self Powered
+</span></span><span style="display:flex;"><span>    MaxPower                0mA
+</span></span><span style="display:flex;"><span>        bmAttributes           19
+</span></span><span style="display:flex;"><span>  idVendor           0x05e3 Genesys Logic, Inc.
+</span></span><span style="display:flex;"><span>  idProduct          0x0610 Hub
+</span></span><span style="display:flex;"><span>      Self Powered
+</span></span><span style="display:flex;"><span>    MaxPower              100mA
+</span></span><span style="display:flex;"><span>Bus 003 Device 003: ID 0463:ffff MGE UPS Systems UPS
+</span></span><span style="display:flex;"><span>Bus 004 Device 004: ID 0480:0906 Toshiba America Inc EXTERNAL_USB
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>both blocks above ran on Oct 07 before the hub swap that the block below shows, so they no longer
+run.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="gooseberry-new-hub"></div>
+<p><a id="code-snippet--gooseberry-new-hub"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry <span style="color:#0a3069">&#34;uptime --since \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &amp;&amp; journalctl --dmesg --no-pager --grep=&#39;usb [34]-1: (Product|Manufacturer)&#39;&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>2026-10-07 08:37:40
+</span></span><span style="display:flex;"><span>Oct 07 08:37:44 gooseberry kernel: usb 3-1: Product: USB3 HUB
+</span></span><span style="display:flex;"><span>Oct 07 08:37:44 gooseberry kernel: usb 3-1: Manufacturer: Raspberry Pi
+</span></span><span style="display:flex;"><span>Oct 07 08:37:44 gooseberry kernel: usb 4-1: Product: USB3 HUB
+</span></span><span style="display:flex;"><span>Oct 07 08:37:44 gooseberry kernel: usb 4-1: Manufacturer: Raspberry Pi
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>in <code>vcgencmd get_throttled</code>, bit 16, 0x10000, set means undervoltage has occurred<sup id="fnref:9"><a href="#fn:9" class="footnote-ref" role="doc-noteref">9</a></sup>.
+<ul>
+<li><strong>therefore:</strong> gooseberry reads 0x0: no undervoltage is flagged as having occurred, over a window the
+documentation does not give.</li>
+</ul>
+</dd>
+<dt>what</dt>
+<dd>the hub, one physical box as the user states, showed as two Genesys Logic hubs: its USB3.1 part on
+bus 4 and its USB2.1 part on bus 3, each on port 1.
+<ul>
+<li><strong>what:</strong> the USB disk sat behind the hub&rsquo;s USB3.1 part, the Eaton UPS behind the hub&rsquo;s USB2.1 part.</li>
+<li><strong>therefore:</strong> at 05:56:09 the USB3.1 part was reset, while the UPS behind the USB2.1 part never
+disconnected.</li>
+</ul>
+</dd>
+<dt>therefore</dt>
+<dd>nothing above rules out any of: gooseberry&rsquo;s supply, its USB3 port, driver or controller
+firmware, the hub&rsquo;s USB3.1 part, its cable and power supply, the USB disk cable, the enclosure&rsquo;s USB bridge,
+the drive.</dd>
+<dt>what</dt>
+<dd>the hub ran on its own power supply, and its gooseberry-to-hub cable could not be taken off, as the
+user states.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="gooseberry-ups"></div>
+<p><a id="code-snippet--gooseberry-ups"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>nix-shell -p apcupsd --run <span style="color:#0a3069">&#34;apcaccess -h 192.168.2.21:30745&#34;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;^(MODEL|STARTTIME|STATUS|LOTRANS|HITRANS|NUMXFERS|CUMONBATT)&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>STARTTIME: 2026-10-03 07:28:48 +0000
+</span></span><span style="display:flex;"><span>MODEL    : Eaton 3S
+</span></span><span style="display:flex;"><span>STATUS   : ONLINE
+</span></span><span style="display:flex;"><span>LOTRANS  : 184.0 Volts
+</span></span><span style="display:flex;"><span>HITRANS  : 264.0 Volts
+</span></span><span style="display:flex;"><span>NUMXFERS : 0
+</span></span><span style="display:flex;"><span>CUMONBATT: 0 Seconds
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>NUMXFERS counts transfers to battery since apcupsd started, and the UPS switches to battery below
+LOTRANS or above HITRANS<sup id="fnref:10"><a href="#fn:10" class="footnote-ref" role="doc-noteref">10</a></sup>.
+<ul>
+<li><strong>therefore:</strong> the Eaton UPS saw no mains event that made it switch to battery since Oct 03, 05:56
+included.</li>
+</ul>
+</dd>
+</dl>
+<h4 id="1a6e6e76-116f-407b-8183-b9c7504458fe">the swap experiments</h4>
+<dl>
+<dt>how</dt>
+<dd>change one part at a time: the hub with its cable first, for an official Raspberry Pi hub, then
+the USB disk cable.
+<ul>
+<li><strong>why:</strong> the user bought the official Raspberry Pi hubs expecting them to be more reliable than this cheap one.</li>
+<li><strong>how:</strong> assuming a single fault, a reset after a change clears the part changed, and a quiet stretch well
+past the first 4 days points at it.</li>
+<li><strong>how:</strong> when the <a href="#4922b875-ccd9-42b2-90fc-c2bf54731393">symptom</a> shows, run the block below before any
+reboot, to tie it to a hub reset, and fill the row.
+<ul>
+<li><strong>what:</strong> gooseberry&rsquo;s journal is set to Storage=volatile, as the block just below shows, and so is kept
+only in memory<sup id="fnref:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup>; a reboot wipes the reset that would explain the symptom.</li>
+<li><strong>what:</strong> a hub reset always brings the symptom into the user&rsquo;s day, as the user states.
+<ul>
+<li><strong>therefore:</strong> with no symptom, a reboot loses no reset the table needs.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="gooseberry-journal-storage"></div>
+<p><a id="code-snippet--gooseberry-journal-storage"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry <span style="color:#0a3069">&#34;grep -rH &#39;^Storage&#39; /etc/systemd/journald.conf /etc/systemd/journald.conf.d \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    /usr/lib/systemd/journald.conf.d 2&gt;/dev/null; journalctl --header | grep -m1 &#39;File path&#39;&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>/usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf:Storage=volatile
+</span></span><span style="display:flex;"><span>File path: /run/log/journal/1d3b95d611bf4cdda79c66034553e85a/system.journal
+</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th>#</th>
+					<th>part changed</th>
+					<th>changed on</th>
+					<th>reset count</th>
+					<th>reset dates</th>
+					<th>read on</th>
+					<th>what it teaches</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>0</td>
+					<td>none, baseline</td>
+					<td><span class="timestamp-wrapper"><span class="timestamp">[2026-10-03 Sat]</span></span></td>
+					<td>1</td>
+					<td><span class="timestamp-wrapper"><span class="timestamp">[2026-10-07 Wed 05:56]</span></span></td>
+					<td><span class="timestamp-wrapper"><span class="timestamp">[2026-10-07 Wed]</span></span></td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>1</td>
+					<td>official Raspberry Pi hub</td>
+					<td><span class="timestamp-wrapper"><span class="timestamp">[2026-10-07 Wed]</span></span></td>
+					<td>0</td>
+					<td></td>
+					<td><span class="timestamp-wrapper"><span class="timestamp">[2026-10-25 Sun]</span></span></td>
+					<td>no reset in 18 days, up since the swap</td>
+			</tr>
+			<tr>
+					<td>2</td>
+					<td>USB disk cable</td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+			</tr>
+	</tbody>
+</table>
+<div class="konix-block-name-marker" data-name="gooseberry-hub-resets"></div>
+<p><a id="code-snippet--gooseberry-hub-resets"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh gooseberry <span style="color:#0a3069">&#34;journalctl --dmesg --boot=all --no-pager --grep=&#39;usb 4-1: reset&#39;&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Oct 07 05:56:09 gooseberry kernel: usb 4-1: reset SuperSpeed USB device number 2 using xhci-hcd
+</span></span></code></pre></div><h2 id="9f716059-aa12-455e-8b6c-19aa3562e19f">roddenberry</h2>
+<dl>
+<dt>why</dt>
+<dd>By mere chance, I took a look at roddenberry as well and found out it had troubles</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="roddenberry-in-swarm"></div>
+<p><a id="code-snippet--roddenberry-in-swarm"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>nd node status <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;^ID|roddenberry&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>ID        Node Pool  DC       Name         Class   Drain  Eligibility  Status
+</span></span><span style="display:flex;"><span>601a455f  default    dc1      roddenberry  &lt;none&gt;  false  eligible     ready
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>roddenberry is nomad node 601a455f, which runs ipfs allocation 8884e15b in the ipfs status above.</dd>
+</dl>
+<h3 id="38dac968-695d-4577-97a1-ed3565ae05f1">the journal</h3>
+<div class="konix-block-name-marker" data-name="roddenberry-journal"></div>
+<p><a id="code-snippet--roddenberry-journal"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh roddenberry <span style="color:#0a3069">&#34;echo uas aborts: \$(journalctl --dmesg --no-pager | grep -c &#39;uas_eh_abort_handler&#39;) \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &amp;&amp; echo uas aborts by opcode of the aborted command: \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &amp;&amp; journalctl --dmesg --no-pager | grep -A1 &#39;uas_eh_abort_handler&#39; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    | grep -o &#39;opcode=0x..&#39; | sort | uniq --count \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &amp;&amp; echo usb disk resets per hour: \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &amp;&amp; journalctl --dmesg --no-pager --output=short-iso --grep=&#39;uas_eh_device_reset_handler start&#39; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    | cut -c1-13 | uniq --count&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>uas aborts: 99
+</span></span><span style="display:flex;"><span>uas aborts by opcode of the aborted command:
+</span></span><span style="display:flex;"><span>      1 opcode=0x28
+</span></span><span style="display:flex;"><span>     95 opcode=0x2a
+</span></span><span style="display:flex;"><span>      1 opcode=0x35
+</span></span><span style="display:flex;"><span>      2 opcode=0xa1
+</span></span><span style="display:flex;"><span>usb disk resets per hour:
+</span></span><span style="display:flex;"><span>      4 2026-10-04T11
+</span></span><span style="display:flex;"><span>      2 2026-10-04T21
+</span></span><span style="display:flex;"><span>      7 2026-10-06T03
+</span></span><span style="display:flex;"><span>      1 2026-10-06T12
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>opcode 0x2a is WRITE(10)<sup id="fnref:12"><a href="#fn:12" class="footnote-ref" role="doc-noteref">12</a></sup>.</dd>
+<dt>therefore</dt>
+<dd>95 of the 99 uas aborts on roddenberry&rsquo;s USB disk hit a write, and the USB disk was reset 14 times
+since Oct 04.</dd>
+</dl>
+<h3 id="50c08a00-61c2-4cb9-8735-402c480d3705">the SMART of its USB disk</h3>
+<div class="konix-block-name-marker" data-name="roddenberry-smart"></div>
+<p><a id="code-snippet--roddenberry-smart"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh roddenberry sudo -n smartctl -i -H -A -l error /dev/sda <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Device Model|overall-health|Reallocated|Pending|Uncorrectable|CRC|Errors Logged&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Device Model:     TOSHIBA MQ04ABD200
+</span></span><span style="display:flex;"><span>SMART overall-health self-assessment test result: PASSED
+</span></span><span style="display:flex;"><span>  5 Reallocated_Sector_Ct   0x0033   100   100   050    Pre-fail  Always       -       301
+</span></span><span style="display:flex;"><span>196 Reallocated_Event_Count 0x0032   100   100   000    Old_age   Always       -       301
+</span></span><span style="display:flex;"><span>197 Current_Pending_Sector  0x0032   100   100   000    Old_age   Always       -       704
+</span></span><span style="display:flex;"><span>198 Offline_Uncorrectable   0x0030   100   100   000    Old_age   Offline      -       0
+</span></span><span style="display:flex;"><span>199 UDMA_CRC_Error_Count    0x0032   200   253   000    Old_age   Always       -       0
+</span></span><span style="display:flex;"><span>No Errors Logged
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>roddenberry&rsquo;s drive has reallocated 301 bad sectors and holds 704 pending ones, while
+its interface cable carried no transfer error.</dd>
+<dt>therefore</dt>
+<dd>neither the drive&rsquo;s verdict, PASSED, nor any attribute shown flags failure: attribute 5
+still reads 100 against a threshold of 50, while its raw count is 301.</dd>
+<dt>therefore</dt>
+<dd>by Backblaze&rsquo;s rule, roddenberry&rsquo;s drive gives a reason to investigate, in the group that held
+76.7% of Backblaze&rsquo;s failed drives.</dd>
+</dl>
+<h3 id="3805b501-5466-4491-8102-e09ff417b6dc">what to do about its drive</h3>
+<dl>
+<dt>what</dt>
+<dd>in Google&rsquo;s fleet, drives were over 14 times likelier to fail within 60 days after their first
+reallocation, a count of the times a sector was reallocated<sup id="fnref:13"><a href="#fn:13" class="footnote-ref" role="doc-noteref">13</a></sup>.
+<ul>
+<li><strong>therefore:</strong> attribute 5 reads 301 on roddenberry, so at least one reallocation happened there.</li>
+</ul>
+</dd>
+<dt>what</dt>
+<dd>there, drives were 16 times likelier to fail within 60 days after their first sector put on
+probation<sup id="fnref:14"><a href="#fn:14" class="footnote-ref" role="doc-noteref">14</a></sup>.
+<ul>
+<li><strong>therefore:</strong> probation resembles attribute 197&rsquo;s pending sectors, an analogy the paper does not draw.</li>
+</ul>
+</dd>
+<dt>therefore</dt>
+<dd>roddenberry&rsquo;s drive sits in the reallocation group, and, if the analogy holds, in the probation
+group too.</dd>
+<dt>how</dt>
+<dd>copy what only roddenberry holds off the drive, then replace the drive, as the user settled.</dd>
+</dl>
+<h3 id="3f0c6a52-8e1d-4b7a-9c25-d4e8a1b6f093">why so young a drive gave way</h3>
+<h4 id="e02ec11f-19aa-49a8-bf2c-9d9f3ff0d51e">the drive is shingled</h4>
+<dl>
+<dt>what</dt>
+<dd>a shingled, SMR, drive writes each track over part of the one before, like roof shingles, to fit
+more tracks on a platter<sup id="fnref:15"><a href="#fn:15" class="footnote-ref" role="doc-noteref">15</a></sup>.
+<ul>
+<li><strong>what:</strong> a conventional, CMR, drive writes tracks that do not overlap<sup id="fnref1:15"><a href="#fn:15" class="footnote-ref" role="doc-noteref">15</a></sup>.
+<ul>
+<li><strong>therefore:</strong> a CMR drive rewrites any block in place, touching nothing else.</li>
+</ul>
+</li>
+<li><strong>what:</strong> on SMR, writing a track overwrites its neighbour, which must be rewritten too when it holds
+data<sup id="fnref2:15"><a href="#fn:15" class="footnote-ref" role="doc-noteref">15</a></sup>.
+<ul>
+<li><strong>therefore:</strong> rewriting one block may cost an SMR drive rewriting the tracks after it.</li>
+</ul>
+</li>
+<li><strong>what:</strong> continuous writing of large amounts of data is noticeably slower than on CMR drives<sup id="fnref3:15"><a href="#fn:15" class="footnote-ref" role="doc-noteref">15</a></sup>.</li>
+<li><strong>what:</strong> a device-managed SMR drive hides this in its firmware and shows to the host as a plain
+drive<sup id="fnref4:15"><a href="#fn:15" class="footnote-ref" role="doc-noteref">15</a></sup>.</li>
+</ul>
+</dd>
+<dt>what</dt>
+<dd>Toshiba lists drive-managed SMR among the MQ04 series&rsquo; features, for the MQ04ABD200 among
+others<sup id="fnref:16"><a href="#fn:16" class="footnote-ref" role="doc-noteref">16</a></sup>.
+<ul>
+<li><strong>what:</strong> smartctl reports roddenberry&rsquo;s old drive, an MQ04ABD200, as zoned, device managed, as the block
+below shows.</li>
+<li><strong>therefore:</strong> bimbap&rsquo;s drive is SMR, by its maker&rsquo;s word and by what the drive itself reports.</li>
+</ul>
+</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="roddenberry-drive-zones"></div>
+<p><a id="code-snippet--roddenberry-drive-zones"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n roddenberry sudo -n smartctl -i /dev/sda <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Device Model|Rotation|Zoned&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Device Model:     TOSHIBA MQ04ABD200
+</span></span><span style="display:flex;"><span>Rotation Rate:    5400 rpm
+</span></span><span style="display:flex;"><span>Zoned Device:     Device managed zones
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>ipfs stores each block as a small file, so it writes many small files all over the disk.
+<ul>
+<li><strong>therefore:</strong> on an SMR drive each of those writes may make the drive rewrite neighbouring tracks, which
+fits the aborted writes and resets the journal above shows.</li>
+</ul>
+</dd>
+</dl>
+<h4 id="3d727152-a85e-49c3-9ef6-520680c7cc80">what the drive and the logs record</h4>
+<div class="konix-block-name-marker" data-name="roddenberry-power-cycles"></div>
+<p><a id="code-snippet--roddenberry-power-cycles"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n roddenberry sudo -n smartctl -A /dev/sda <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Power_Cycle|Retract&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span> 12 Power_Cycle_Count       0x0032   100   100   000    Old_age   Always       -       14
+</span></span><span style="display:flex;"><span>192 Power-Off_Retract_Count 0x0032   100   100   000    Old_age   Always       -       11
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="bimbap-age"></div>
+<p><a id="code-snippet--bimbap-age"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n roddenberry sudo -n smartctl -A /dev/sda <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Power_On_Hours&#39;</span>
+</span></span><span style="display:flex;"><span>ssh -n roddenberry sudo -n tune2fs -l /dev/sda1 <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Filesystem created&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>  9 Power_On_Hours          0x0032   094   094   000    Old_age   Always       -       2556
+</span></span><span style="display:flex;"><span>Filesystem created:       Thu Jun 25 17:57:11 2026
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>the drive had run 2542 hours, about 106 days, when its bad sectors kept growing.
+<ul>
+<li><strong>what:</strong> its filesystem was made on Jun 25, about as many hours ago as the drive has run, as the block
+above shows.
+<ul>
+<li><strong>therefore:</strong> the drive has run without a stop since about when its filesystem was made.</li>
+</ul>
+</li>
+<li><strong>what:</strong> attribute 192 counts power-off or emergency head retracts<sup id="fnref:17"><a href="#fn:17" class="footnote-ref" role="doc-noteref">17</a></sup>; it reads 11 on bimbap&rsquo;s
+drive, against 14 power cycles in attribute 12, as the block above shows.
+<ul>
+<li><strong>therefore:</strong> about one retract per power cycle: nothing points at power cuts beyond the drive&rsquo;s own
+power cycles, its hub having its own supply, as the user states.</li>
+</ul>
+</li>
+</ul>
+</dd>
+<dt>what</dt>
+<dd>smartd logs every attribute of the drive each 30 min since Oct 07, 07:43; the first block below prints
+the readings where attribute 5 or 197 changed.
+<ul>
+<li><strong>what:</strong> loki keeps roddenberry&rsquo;s kernel lines since Oct 07; the second block prints the disk&rsquo;s resets and read
+errors, to set beside those readings.</li>
+</ul>
+</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="bimbap-bad-sectors-history"></div>
+<p><a id="code-snippet--bimbap-bad-sectors-history"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n roddenberry cat /var/lib/smartmontools/attrlog.TOSHIBA_MQ04ABD200-54R8PHXFT.ata.csv <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> awk -F<span style="color:#0a3069">&#39;\t&#39;</span> <span style="color:#0a3069">&#39;{ for (i = 2; i &lt;= NF; i++) { split($i, a, &#34;;&#34;); if (a[1] == 5) r = a[3]; if (a[1] == 197) p = a[3] }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                    if (r p != last) print $1, &#34;reallocated&#34;, r, &#34;pending&#34;, p; last = r p }&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>2026-10-07 07:43:49; reallocated 301 pending 704
+</span></span><span style="display:flex;"><span>2026-10-07 11:25:49; reallocated 309 pending 872
+</span></span><span style="display:flex;"><span>2026-10-07 11:55:51; reallocated 326 pending 1096
+</span></span><span style="display:flex;"><span>2026-10-07 12:25:49; reallocated 329 pending 1096
+</span></span><span style="display:flex;"><span>2026-10-07 13:55:49; reallocated 330 pending 1096
+</span></span><span style="display:flex;"><span>2026-10-07 14:25:50; reallocated 332 pending 1096
+</span></span><span style="display:flex;"><span>2026-10-07 14:55:50; reallocated 342 pending 1128
+</span></span><span style="display:flex;"><span>2026-10-07 15:56:04; reallocated 369 pending 1024
+</span></span><span style="display:flex;"><span>2026-10-07 16:25:49; reallocated 409 pending 832
+</span></span><span style="display:flex;"><span>2026-10-07 16:55:50; reallocated 438 pending 752
+</span></span><span style="display:flex;"><span>2026-10-07 17:55:50; reallocated 442 pending 752
+</span></span><span style="display:flex;"><span>2026-10-07 18:55:51; reallocated 529 pending 656
+</span></span><span style="display:flex;"><span>2026-10-07 20:25:50; reallocated 564 pending 680
+</span></span><span style="display:flex;"><span>2026-10-07 20:55:49; reallocated 565 pending 680
+</span></span><span style="display:flex;"><span>2026-10-07 22:25:49; reallocated 565 pending 688
+</span></span><span style="display:flex;"><span>2026-10-08 07:25:50; reallocated 581 pending 792
+</span></span><span style="display:flex;"><span>2026-10-08 07:55:50; reallocated 582 pending 736
+</span></span><span style="display:flex;"><span>2026-10-08 08:25:49; reallocated 594 pending 976
+</span></span><span style="display:flex;"><span>2026-10-08 20:25:50; reallocated 594 pending 984
+</span></span><span style="display:flex;"><span>2026-10-09 12:55:50; reallocated 594 pending 992
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="bimbap-errors-timeline"></div>
+<p><a id="code-snippet--bimbap-errors-timeline"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>nix-shell -p grafana-loki --run <span style="color:#0a3069">&#34;logcli --addr=http://192.168.2.14:9913 query --quiet --limit=20000 \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    --from=2026-10-06T00:00:00Z --to=2026-10-10T00:00:00Z --timezone=Local --forward \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &#39;{ns=\&#34;kernel\&#34;, host=\&#34;roddenberry\&#34;}
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">     |~ \`uas_eh_device_reset_handler start|critical medium error|I/O error, dev sda\`&#39;&#34;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> sed -E <span style="color:#0a3069">&#39;s/^([^ ]+) .*\} +/\1 /&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>2026-10-07T11:25:43+02:00 scsi host0: uas_eh_device_reset_handler start
+</span></span><span style="display:flex;"><span>2026-10-07T11:32:14+02:00 scsi host0: uas_eh_device_reset_handler start
+</span></span><span style="display:flex;"><span>2026-10-07T11:32:15+02:00 I/O error, dev sda, sector 2378206336 op 0x0:(READ) flags 0x80700 phys_seg 16 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-07T11:40:25+02:00 scsi host0: uas_eh_device_reset_handler start
+</span></span><span style="display:flex;"><span>2026-10-07T11:40:25+02:00 I/O error, dev sda, sector 2365614344 op 0x0:(READ) flags 0x80700 phys_seg 24 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-07T11:40:25+02:00 I/O error, dev sda, sector 2365614544 op 0x0:(READ) flags 0x80700 phys_seg 7 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-07T11:43:00+02:00 scsi host0: uas_eh_device_reset_handler start
+</span></span><span style="display:flex;"><span>2026-10-07T11:45:48+02:00 scsi host0: uas_eh_device_reset_handler start
+</span></span><span style="display:flex;"><span>2026-10-08T13:11:16+02:00 critical medium error, dev sda, sector 58655808 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-08T13:13:51+02:00 critical medium error, dev sda, sector 58617632 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-08T13:19:04+02:00 critical medium error, dev sda, sector 58673312 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-08T13:19:05+02:00 critical medium error, dev sda, sector 58655808 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-08T13:19:06+02:00 critical medium error, dev sda, sector 58617632 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-08T19:39:36+02:00 critical medium error, dev sda, sector 36272608 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-08T19:52:38+02:00 critical medium error, dev sda, sector 36168448 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-08T19:56:47+02:00 critical medium error, dev sda, sector 36272608 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-08T19:56:48+02:00 I/O error, dev sda, sector 36168544 op 0x0:(READ) flags 0x80700 phys_seg 5 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-08T19:56:49+02:00 critical medium error, dev sda, sector 36168448 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>2026-10-09T22:31:52+02:00 scsi host0: uas_eh_device_reset_handler start
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>a SMART extended self-test reads the whole surface and logs the first sector it could not read; the
+block below shows the one run on Oct 10.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="bimbap-selftest"></div>
+<p><a id="code-snippet--bimbap-selftest"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n roddenberry sudo -n smartctl -l selftest /dev/sda <span style="color:#1f2328">|</span> sed -n <span style="color:#0a3069">&#39;/^Num/,$p&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Num  Test_Description    Status                  Remaining  LifeTime(hours)  LBA_of_first_error
+</span></span><span style="display:flex;"><span># 1  Extended offline    Completed: read failure       00%      2563         35121192
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>the test failed first at LBA 35121192, below sectors 36168448 and 36272608, which the kernel could
+not read on Oct 08, as the errors block above shows.</dd>
+<dt>what</dt>
+<dd>the block below gives the drive&rsquo;s lifetime temperatures and its shock count.
+<ul>
+<li><strong>what:</strong> Toshiba gives the drive an operating range of 0 to 60 °C<sup id="fnref:18"><a href="#fn:18" class="footnote-ref" role="doc-noteref">18</a></sup>.</li>
+</ul>
+</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="bimbap-heat-and-shock"></div>
+<p><a id="code-snippet--bimbap-heat-and-shock"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n roddenberry sudo -n smartctl -l scttempsts /dev/sda <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Lifetime|Over Temperature&#39;</span>
+</span></span><span style="display:flex;"><span>ssh -n roddenberry sudo -n smartctl -A /dev/sda <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;G-Sense&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Lifetime    Min/Max Temperature:     24/51 Celsius
+</span></span><span style="display:flex;"><span>Under/Over Temperature Limit Count:   0/0
+</span></span><span style="display:flex;"><span>191 G-Sense_Error_Rate      0x0032   100   100   000    Old_age   Always       -       1
+</span></span></code></pre></div><h4 id="cf48bf88-6134-4bc4-8fa4-1740ff13e68f">what studies of drive fleets say</h4>
+<dl>
+<dt>what</dt>
+<dd>in Google&rsquo;s fleet, drives failed more in their first three months than over their first
+year<sup id="fnref:19"><a href="#fn:19" class="footnote-ref" role="doc-noteref">19</a></sup>.
+<ul>
+<li><strong>what:</strong> there, high utilization raised failures only in the very young and very old age
+groups<sup id="fnref:20"><a href="#fn:20" class="footnote-ref" role="doc-noteref">20</a></sup>.</li>
+<li><strong>what:</strong> there, failures did not rise with average temperature, save at the very high end<sup id="fnref:21"><a href="#fn:21" class="footnote-ref" role="doc-noteref">21</a></sup>.</li>
+</ul>
+</dd>
+<dt>what</dt>
+<dd>Backblaze sees fewer early failures in its newer drives than in its 2013 ones<sup id="fnref:22"><a href="#fn:22" class="footnote-ref" role="doc-noteref">22</a></sup>.</dd>
+</dl>
+<h4 id="7f17cd03-7f80-4963-b83c-409a31111601">for the next disk</h4>
+<dl>
+<dt>how</dt>
+<dd>for the next ipfs disk, as the user settled:
+<ul>
+<li><strong>how:</strong> pick a CMR drive, as its spec sheet states.</li>
+<li><strong>how:</strong> prefer a drive rated for 24x7 use and a yearly workload, as NAS drives are, to a laptop drive.
+<ul>
+<li><strong>what:</strong> Toshiba sells bimbap&rsquo;s MQ04ABD200 as a client drive for laptops, rated for an MTTF of
+600,000 h, with no workload nor hours of use a year stated<sup id="fnref1:18"><a href="#fn:18" class="footnote-ref" role="doc-noteref">18</a></sup>.</li>
+<li><strong>what:</strong> Toshiba writes elsewhere that a client drive&rsquo;s duty may be limited to 8 or 16 hours a day, and
+that its MTTF holds only within that duty<sup id="fnref:23"><a href="#fn:23" class="footnote-ref" role="doc-noteref">23</a></sup>.</li>
+<li><strong>what:</strong> there, typical rated workloads reach 55 TB a year for client drives, 550 TB for
+enterprise ones<sup id="fnref1:23"><a href="#fn:23" class="footnote-ref" role="doc-noteref">23</a></sup>.</li>
+<li><strong>what:</strong> Western Digital sells its WD Red Plus, a CMR drive for NAS, for systems running 24x7, rated
+for 180 TB a year of workload and an MTBF of 1,000,000 h<sup id="fnref:24"><a href="#fn:24" class="footnote-ref" role="doc-noteref">24</a></sup>.</li>
+</ul>
+</li>
+</ul>
+</dd>
+</dl>
+<h3 id="e2f4c1dc-257b-4792-b216-3b3bc7ce8771">moving its cids to barbeuc</h3>
+<dl>
+<dt>how</dt>
+<dd>the move follows <a href="/braindump/new-posts/migrate_an_ipfs_repo_off_a_failing_disk/">migrate an ipfs repo off a failing disk</a>,
+its scripts tangled from there, with the old repo at <em>media/sam/bimbap</em>.ipfs, the new one at
+<em>media/sam/barbeuc</em>.ipfs, and the migration&rsquo;s files in /media/sam/barbeuc/migration.
+<ul>
+<li><strong>how:</strong> then the user switches roddenberry&rsquo;s ipfs onto the barbeuc repo, repointing the ~/.ipfs link on
+roddenberry, as the user states.</li>
+</ul>
+</dd>
+</dl>
+<h4 id="480772d9-6eaa-46b8-839c-c836444b0b50">the disk it moves to</h4>
+<dl>
+<dt>what</dt>
+<dd>barbeuc is to replace the drive under roddenberry&rsquo;s ipfs node, holding only the cids the docs
+database allocates to roddenberry, the rest staying behind, as the user states.
+<ul>
+<li><strong>what:</strong> barbeuc is a second USB disk on roddenberry, beside bimbap, the one holding the drive above, as
+the roddenberry-disks block below shows.</li>
+<li><strong>what:</strong> no pin may be added on the user&rsquo;s nodes, and roddenberry&rsquo;s node never runs garbage collection, as
+the user states.
+<ul>
+<li><strong>therefore:</strong> a cid is migrated once its blocks are in barbeuc&rsquo;s repo; nothing has to hold them there.</li>
+</ul>
+</li>
+</ul>
+</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="roddenberry-repo-size"></div>
+<p><a id="code-snippet--roddenberry-repo-size"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>nd alloc <span style="color:#6639ba">exec</span> 8884e15b sh -c <span style="color:#0a3069">&#39;ipfs repo stat --human&#39;</span> &lt; /dev/null
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>NumObjects: 2458743
+</span></span><span style="display:flex;"><span>RepoSize:   574 GB
+</span></span><span style="display:flex;"><span>StorageMax: 2.0 TB
+</span></span><span style="display:flex;"><span>RepoPath:   /data/ipfs
+</span></span><span style="display:flex;"><span>Version:    fs-repo@18
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="roddenberry-disks"></div>
+<p><a id="code-snippet--roddenberry-disks"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh roddenberry <span style="color:#0a3069">&#34;lsblk --noheadings --output NAME,TRAN,MODEL,SIZE,LABEL,MOUNTPOINTS&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>sda         usb    TOSHIBA MQ04ABD200    1.8T
+</span></span><span style="display:flex;"><span>└─sda1                                   1.8T bimbap  /media/sam/bimbap
+</span></span><span style="display:flex;"><span>sdb         usb    WDC WD20JDRW-11C7VS1  1.8T
+</span></span><span style="display:flex;"><span>└─sdb1                                   1.8T barbeuc /media/sam/barbeuc
+</span></span><span style="display:flex;"><span>mmcblk0     mmc                         29.8G
+</span></span><span style="display:flex;"><span>├─mmcblk0p1 mmc                          512M bootfs  /boot/firmware
+</span></span><span style="display:flex;"><span>└─mmcblk0p2 mmc                         29.3G rootfs  /
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>the whole repo weighs 574 GB, so roddenberry&rsquo;s share of it fits barbeuc, a 2 TB disk lsblk
+lists as 1.8T.</dd>
+</dl>
+<h4 id="f5b07386-5e86-4630-b987-890d3685c569">the copy</h4>
+<dl>
+<dt>how</dt>
+<dd>the blocks below, in their order, make the new repo, check the sharding, cut the batches, measure the
+read order and the disks&rsquo; load, then start and follow the chain.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="barbeuc-init"></div>
+<p><a id="code-snippet--barbeuc-init"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>bash /var/run/user/1000/ipfshealth/init_repo.sh roddenberry /media/sam/barbeuc/.ipfs
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="repos-sharding"></div>
+<p><a id="code-snippet--repos-sharding"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>bash /var/run/user/1000/ipfshealth/check_sharding.sh roddenberry /media/sam/bimbap/.ipfs <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    /media/sam/barbeuc/.ipfs
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>/repo/flatfs/shard/v1/next-to-last/2
+</span></span><span style="display:flex;"><span>/repo/flatfs/shard/v1/next-to-last/2
+</span></span><span style="display:flex;"><span>/repo/flatfs/shard/v1/next-to-last/2
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>the docs database allocates a cid to roddenberry in three places: a file&rsquo;s own cid, a photo or
+video&rsquo;s thumbnail, and its web version.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="roddenberry-batches"></div>
+<p><a id="code-snippet--roddenberry-batches"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>psql -h 192.168.2.5 -U postgres docs -At -c <span style="color:#0a3069">&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    select cid from file where allocations @&gt; &#39;[\&#34;roddenberry\&#34;]&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    union select thumbnail_cid from photovideo where thumbnail_allocations @&gt; &#39;[\&#34;roddenberry\&#34;]&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    union select web_cid from photovideo where web_allocations @&gt; &#39;[\&#34;roddenberry\&#34;]&#39;&#34;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> bash /var/run/user/1000/ipfshealth/cut_batches.sh roddenberry /media/sam/barbeuc/migration
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>0 new cids, from batch 111
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="roddenberry-read-order"></div>
+<p><a id="code-snippet--roddenberry-read-order"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>bash /var/run/user/1000/ipfshealth/read_order.sh roddenberry /media/sam/bimbap/.ipfs/blocks <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    /media/sam/barbeuc/migration <span style="color:#0a3069">&#34;</span><span style="color:#0a3069">${</span><span style="color:#953800">batch</span><span style="color:#0a3069">}</span><span style="color:#0a3069">&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>hash_order: 800 files, 195 MB in 7460 ms, 26 MB/s
+</span></span><span style="display:flex;"><span>disk_order: 800 files, 201 MB in 4079 ms, 49 MB/s
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>read in disk order, the same kind of block files came off bimbap about twice as fast as in hash
+order.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="roddenberry-disk-load"></div>
+<p><a id="code-snippet--roddenberry-disk-load"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>bash /var/run/user/1000/ipfshealth/disk_load.sh roddenberry sda sdb
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="roddenberry-start-chain"></div>
+<p><a id="code-snippet--roddenberry-start-chain"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>bash /var/run/user/1000/ipfshealth/start_chain.sh roddenberry /media/sam/barbeuc/migration <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    /media/sam/bimbap/.ipfs /media/sam/barbeuc/.ipfs
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="roddenberry-chain-status"></div>
+<p><a id="code-snippet--roddenberry-chain-status"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>bash /var/run/user/1000/ipfshealth/chain_status.sh roddenberry /media/sam/barbeuc/migration
+</span></span></code></pre></div><h4 id="20b8ad8b-4320-4923-bd89-15a496ffe24f">the rescue</h4>
+<dl>
+<dt>how</dt>
+<dd>the rescue tries the backup on bibou first, which must be mounted at /run/media/sam/bibou.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="roddenberry-rescue"></div>
+<p><a id="code-snippet--roddenberry-rescue"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>bash /var/run/user/1000/ipfshealth/rescue_broken.sh roddenberry /media/sam/barbeuc/migration <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    /media/sam/barbeuc/.ipfs clk backup docs retrieve
+</span></span></code></pre></div><h4 id="da25d9c5-aa2f-4fbc-b480-2cce46788486">how fast it went</h4>
+<dl>
+<dt>what</dt>
+<dd>the chain&rsquo;s log holds batches copied three ways, one after the other: by rsync, in name order; in
+disk order beside a dag stat of the batch before; in disk order with only the size check beside.
+<ul>
+<li><strong>how:</strong> the block below times each batch from its listing to its copy&rsquo;s end, sorting included, and sums
+bytes and time for each way.</li>
+</ul>
+</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="roddenberry-copy-speed"></div>
+<p><a id="code-snippet--roddenberry-copy-speed"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n roddenberry cat /media/sam/barbeuc/migration/copy/all.log <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> gawk <span style="color:#0a3069">&#39;function t(s) { gsub(/[-T:]/, &#34; &#34;, s); return mktime(substr(s, 1, 19)) }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">            / [0-9]+ block files$/ { start = t($1); bytes = 0 }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">            /^Total transferred file size/ { gsub(/,/, &#34;&#34;, $5); bytes = $5; way = &#34;1 rsync, name order&#34; }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">            /^copied [0-9]+ files, [0-9]+ bytes/ { bytes = $4; way = &#34;2 disk order, dag stat beside&#34; }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">            / [0-9]+: copied/ &amp;&amp; bytes &gt; 0 {
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                if ($0 ~ /every block file present|block files missing/) way = &#34;3 disk order, size check beside&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                n[way]++; sum[way] += bytes; dur[way] += t($1) - start; bytes = 0 }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">            END { for (w in n) printf &#34;%s: %d batches, %.0f GB in %.1f h, %.0f MB/s\n&#34;,
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                                     w, n[w], sum[w] / 1e9, dur[w] / 3600, sum[w] / 1e6 / dur[w] }&#39;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> sort
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>1 rsync, name order: 20 batches, 184 GB in 5.1 h, 10 MB/s
+</span></span><span style="display:flex;"><span>2 disk order, dag stat beside: 11 batches, 100 GB in 2.2 h, 12 MB/s
+</span></span><span style="display:flex;"><span>3 disk order, size check beside: 22 batches, 212 GB in 2.3 h, 25 MB/s
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>from 10 MB/s in name order to 25 MB/s in disk order with only the size check beside, about
+2.5 times as fast, sorting included.
+<ul>
+<li><strong>therefore:</strong> sorting alone, with a dag stat beside, gained little, 12 MB/s: the dag stat starved the copy&rsquo;s
+writes on barbeuc, as <a href="/braindump/new-posts/migrate_an_ipfs_repo_off_a_failing_disk/">migrate an ipfs repo off a failing disk</a>
+measures.</li>
+</ul>
+</dd>
+</dl>
+<h2 id="f5fe77e7-4b84-4d65-b23c-46dc88e04707">elderberry</h2>
+<dl>
+<dt>why</dt>
+<dd>on Oct 25 morning elderberry had input/output errors, and the user rebooted it, as the user states.</dd>
+<dt>what</dt>
+<dd>elderberry keeps its journal on disk, in /var/log/journal, so the reboots wiped nothing.</dd>
+<dt>what</dt>
+<dd>two USB disks sit behind its hub, a Genesys Logic 05e3:0626, the model gooseberry dropped its disk on:
+bebe, a TOSHIBA MQ04UBD200 on port 2, and thargosbackup, a Seagate Portable on port 4.</dd>
+</dl>
+<h3 id="e1c2b11d-fb4c-45f6-b7cd-aa462bd5b7f7">the disks and the boots</h3>
+<div class="konix-block-name-marker" data-name="elderberry-disks"></div>
+<p><a id="code-snippet--elderberry-disks"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;lsblk --noheadings --output NAME,TRAN,MODEL,SERIAL,SIZE,LABEL,MOUNTPOINTS \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    &amp;&amp; journalctl --list-boots --no-pager | tail -n 4&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>sda         usb  Portable     NACMJKCM         1.8T
+</span></span><span style="display:flex;"><span>sdb         usb  EXTERNAL_USB 20240906011908F  1.8T
+</span></span><span style="display:flex;"><span>└─sdb1                                         1.8T bebe   /media/sam/bebe
+</span></span><span style="display:flex;"><span>mmcblk0                       0xdad10a0b      14.4G
+</span></span><span style="display:flex;"><span>├─mmcblk0p1                                    512M bootfs /boot/firmware
+</span></span><span style="display:flex;"><span>└─mmcblk0p2                                   13.9G rootfs /
+</span></span><span style="display:flex;"><span> -3 69dcecffaf7f41d18f8c8df715f4cddf Sat 2026-10-03 10:05:20 CEST Sun 2026-10-25 08:34:19 CET
+</span></span><span style="display:flex;"><span> -2 ad5682ade90e4de7bfd365d41bc36b5e Sun 2026-10-25 08:34:34 CET  Sun 2026-10-25 08:49:19 CET
+</span></span><span style="display:flex;"><span> -1 2bad0b7d4c954a4fb3d75a40f749b2b4 Sun 2026-10-25 08:50:58 CET  Sun 2026-10-25 09:12:11 CET
+</span></span><span style="display:flex;"><span>  0 0773b3318bc14ba68b13617b1150183b Sun 2026-10-25 09:13:50 CET  Sun 2026-10-25 09:23:07 CET
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>thargosbackup shows no partition any more, while it showed sda1 at the 08:34 boot.</dd>
+</dl>
+<h3 id="80f76ea6-8e77-4aae-a22f-13fa5a3f7b6d">what happened to bebe</h3>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-drop"></div>
+<p><a id="code-snippet--elderberry-bebe-drop"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;journalctl --dmesg --boot=-3 --no-pager --since=&#39;2026-10-25 08:24&#39; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    --grep=&#39;USB disconnect|device offline|Aborting journal|shut down|SerialNumber: |Attached SCSI&#39;&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Oct 25 08:24:16 elderberry kernel: usb 2-1.2: USB disconnect, device number 3
+</span></span><span style="display:flex;"><span>Oct 25 08:24:17 elderberry kernel: device offline error, dev sdb, sector 2182546400 op 0x1:(WRITE) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>Oct 25 08:24:17 elderberry kernel: device offline error, dev sdb, sector 2285296912 op 0x1:(WRITE) flags 0x0 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>Oct 25 08:24:17 elderberry kernel: device offline error, dev sdb, sector 1736444168 op 0x1:(WRITE) flags 0x103000 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>Oct 25 08:24:17 elderberry kernel: device offline error, dev sdb, sector 1951448520 op 0x1:(WRITE) flags 0x9800 phys_seg 4 prio class 2
+</span></span><span style="display:flex;"><span>Oct 25 08:24:17 elderberry kernel: Aborting journal on device sdb1-8.
+</span></span><span style="display:flex;"><span>Oct 25 08:24:17 elderberry kernel: device offline error, dev sdb, sector 1950615552 op 0x1:(WRITE) flags 0x9800 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>Oct 25 08:24:17 elderberry kernel: device offline error, dev sdb, sector 1950615552 op 0x1:(WRITE) flags 0x9800 phys_seg 1 prio class 2
+</span></span><span style="display:flex;"><span>Oct 25 08:24:17 elderberry kernel: EXT4-fs (sdb1): shut down requested (2)
+</span></span><span style="display:flex;"><span>Oct 25 08:24:17 elderberry kernel: usb 2-1.2: SerialNumber: 20240906011908F
+</span></span><span style="display:flex;"><span>Oct 25 08:24:20 elderberry kernel: sd 2:0:0:0: [sdc] Attached SCSI disk
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>bebe dropped off USB at 08:24 and came back as sdc, while its filesystem stayed on the dead sdb,
+as gooseberry&rsquo;s did on Oct 07.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-smart"></div>
+<p><a id="code-snippet--elderberry-bebe-smart"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry sudo -n smartctl -x /dev/sdb <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;overall-health|^ *(5|9|196|197|198|199) [A-Z]|Device Error Count|occurred at&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>SMART overall-health self-assessment test result: PASSED
+</span></span><span style="display:flex;"><span>  5 Reallocated_Sector_Ct   PO--CK   100   100   050    -    0
+</span></span><span style="display:flex;"><span>  9 Power_On_Hours          -O--CK   065   065   000    -    14021
+</span></span><span style="display:flex;"><span>196 Reallocated_Event_Count -O--CK   100   100   000    -    0
+</span></span><span style="display:flex;"><span>197 Current_Pending_Sector  -O--CK   100   100   000    -    0
+</span></span><span style="display:flex;"><span>198 Offline_Uncorrectable   ----CK   100   100   000    -    0
+</span></span><span style="display:flex;"><span>199 UDMA_CRC_Error_Count    -O--CK   200   200   000    -    0
+</span></span><span style="display:flex;"><span>Device Error Count: 1
+</span></span><span style="display:flex;"><span>Error 1 [0] occurred at disk power-on lifetime: 11030 hours (459 days + 14 hours)
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>bebe&rsquo;s drive reports no sector reallocated or pending and no cable transfer error; its one
+logged error is 3000 hours old.</dd>
+<dt>what</dt>
+<dd>smartd logs bebe&rsquo;s attributes each 30 min since Oct 07; the block below prints the readings where
+attribute 5, 197 or 199 changed.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-attr-history"></div>
+<p><a id="code-snippet--elderberry-bebe-attr-history"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry cat /var/lib/smartmontools/attrlog.TOSHIBA_MQ04UBD200-946QP32AT.ata.csv <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> awk -F<span style="color:#0a3069">&#39;\t&#39;</span> <span style="color:#0a3069">&#39;{ for (i = 2; i &lt;= NF; i++) { split($i, a, &#34;;&#34;); if (a[1] == 5) r = a[3]; if (a[1] == 197) p = a[3]
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                                                 if (a[1] == 199) c = a[3] }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                    if (r p c != last) print $1, &#34;reallocated&#34;, r, &#34;pending&#34;, p, &#34;crc&#34;, c; last = r p c }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                  END { print &#34;last&#34;, $1, NR, &#34;readings&#34; }&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>2026-10-07 10:56:12; reallocated 0 pending 0 crc 0
+</span></span><span style="display:flex;"><span>last 2026-10-25 10:13:53; 874 readings
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>over 874 readings since Oct 07, bebe never reallocated nor put pending a sector, nor counted a
+cable transfer error, the drop of Oct 25 included.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-usb-drops"></div>
+<p><a id="code-snippet--elderberry-bebe-usb-drops"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;journalctl --dmesg --boot=all --no-pager --grep=&#39;usb 2-1\.2: (USB disconnect|reset)&#39;&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Oct 03 09:29:37 elderberry kernel: usb 2-1.2: USB disconnect, device number 3
+</span></span><span style="display:flex;"><span>-- Boot 95fa47051b914fc1a165aa37fd18b130 --
+</span></span><span style="display:flex;"><span>-- Boot 78f9ce35b26348efa1a6efeb9559b2b7 --
+</span></span><span style="display:flex;"><span>-- Boot 69dcecffaf7f41d18f8c8df715f4cddf --
+</span></span><span style="display:flex;"><span>Oct 08 21:29:12 elderberry kernel: usb 2-1.2: reset SuperSpeed USB device number 3 using xhci-hcd
+</span></span><span style="display:flex;"><span>Oct 08 21:29:12 elderberry kernel: usb 2-1.2: reset SuperSpeed USB device number 3 using xhci-hcd
+</span></span><span style="display:flex;"><span>Oct 25 08:24:16 elderberry kernel: usb 2-1.2: USB disconnect, device number 3
+</span></span><span style="display:flex;"><span>-- Boot ad5682ade90e4de7bfd365d41bc36b5e --
+</span></span><span style="display:flex;"><span>Oct 25 08:34:35 elderberry kernel: usb 2-1.2: USB disconnect, device number 3
+</span></span><span style="display:flex;"><span>Oct 25 08:34:37 elderberry kernel: usb 2-1.2: USB disconnect, device number 5
+</span></span><span style="display:flex;"><span>-- Boot 2bad0b7d4c954a4fb3d75a40f749b2b4 --
+</span></span><span style="display:flex;"><span>-- Boot 0773b3318bc14ba68b13617b1150183b --
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>since Sep 29, bebe&rsquo;s USB port 2-1.2 saw a disconnect on Oct 03 at 09:29, a reset on Oct 08, and
+disconnects on Oct 25 at 08:24 and, a second after boot, at 08:34.</dd>
+<dt>what</dt>
+<dd><code>vcgencmd get_throttled</code> read 0x0 on elderberry on Oct 25, an hour after its last boot: no
+undervoltage flagged since then, which says nothing of 08:24.</dd>
+<dt>what</dt>
+<dd>gooseberry, off the same Genesys Logic hub model since Oct 07, has seen no hub reset in the 18 days
+since, as row 1 of <a href="#1a6e6e76-116f-407b-8183-b9c7504458fe">its swap table</a> reads.
+<ul>
+<li><strong>therefore:</strong> bebe&rsquo;s drops fit that hub as well as gooseberry&rsquo;s did; swapping it on elderberry would test it.</li>
+<li><strong>what:</strong> the Oct 03 and Oct 25 08:24 disconnects each came minutes before a run of reboots: 09:33, 09:43
+and 10:05 on Oct 03, by journalctl &ndash;list-boots; 08:34, 08:50 and 09:13 on Oct 25.</li>
+</ul>
+</dd>
+<dt>what</dt>
+<dd>on Oct 27 the user swapped elderberry&rsquo;s hub for an official Raspberry Pi one, 2e8a:000e, booted at
+22:15; both disks sit behind it, by lsusb.
+<ul>
+<li><strong>how:</strong> a bebe drop or reset after Oct 27 22:15 in the elderberry-bebe-usb-drops block would clear the hub.</li>
+</ul>
+</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-resets-after-swap"></div>
+<p><a id="code-snippet--elderberry-bebe-resets-after-swap"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;journalctl --dmesg --boot=0 --no-pager --grep=&#39;usb 2-1\.2: reset&#39;&#34;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> awk <span style="color:#0a3069">&#39;{ t = $1 &#34; &#34; $2 &#34; &#34; substr($3, 1, 5); if (t != last) { n++; if (!first) first = t }; last = t }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">           END { print n, &#34;resets, first&#34;, first, &#34;last&#34;, last }&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>125 resets, first Oct 27 22:27 last Nov 01 08:12
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>behind the new hub, bebe&rsquo;s port 2-1.2 resets every 20 min to 2 h, each a pair of lines a second apart,
+from 12 min after boot; no disconnect, no I/O error, no remount, through Nov 01 08:33.</dd>
+<dt>what</dt>
+<dd>over the same span smartd logs no power cycle, no cable error, no bad sector, but its head load
+count, attribute 193, rose from 1754 to 1879: 125, one per reset.</dd>
+<dt>what</dt>
+<dd>from Oct 07 to the swap, 20 days, that count rose by 165 with one reset logged: the heads parked
+without a reset then.</dd>
+<dt>therefore</dt>
+<dd>the new hub clears the old one of nothing: bebe resets 28 times a day behind it, against once in
+26 days before; each reset reloads its heads, yet no write has failed.</dd>
+<dt>what</dt>
+<dd>attribute 12 counts the drive&rsquo;s power cycles, 192 its power losses with no clean spin-down; the block
+below prints smartd&rsquo;s readings of Oct 25 morning.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-power-cycles"></div>
+<p><a id="code-snippet--elderberry-bebe-power-cycles"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry cat /var/lib/smartmontools/attrlog.TOSHIBA_MQ04UBD200-946QP32AT.ata.csv <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> awk -F<span style="color:#0a3069">&#39;\t&#39;</span> <span style="color:#0a3069">&#39;/^2026-10-25 0[789]/ { for (i = 2; i &lt;= NF; i++) { split($i, a, &#34;;&#34;); if (a[1] == 12) c = a[3]
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                                                                     if (a[1] == 192) r = a[3] }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                                        print $1, &#34;power cycles&#34;, c, &#34;power-off retracts&#34;, r }&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>2026-10-25 07:03:42; power cycles 13 power-off retracts 9
+</span></span><span style="display:flex;"><span>2026-10-25 07:33:42; power cycles 13 power-off retracts 9
+</span></span><span style="display:flex;"><span>2026-10-25 08:03:43; power cycles 13 power-off retracts 9
+</span></span><span style="display:flex;"><span>2026-10-25 08:24:21; power cycles 14 power-off retracts 10
+</span></span><span style="display:flex;"><span>2026-10-25 08:33:42; power cycles 14 power-off retracts 10
+</span></span><span style="display:flex;"><span>2026-10-25 08:34:41; power cycles 16 power-off retracts 12
+</span></span><span style="display:flex;"><span>2026-10-25 08:51:01; power cycles 17 power-off retracts 13
+</span></span><span style="display:flex;"><span>2026-10-25 08:51:56; power cycles 17 power-off retracts 13
+</span></span><span style="display:flex;"><span>2026-10-25 09:13:53; power cycles 18 power-off retracts 14
+</span></span><span style="display:flex;"><span>2026-10-25 09:14:32; power cycles 18 power-off retracts 14
+</span></span><span style="display:flex;"><span>2026-10-25 09:43:53; power cycles 18 power-off retracts 14
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>bebe lost its power at the 08:24 drop, with an emergency head retract: the hub cut its power,
+the data link did not merely fail.</dd>
+<dt>what</dt>
+<dd>each reboot that followed, 08:34, 08:50 and 09:13, cut its power too, as did the one of Oct 26 at
+12:38, by the same log and journalctl &ndash;list-boots.
+<ul>
+<li><strong>therefore:</strong> a reboot of elderberry cuts the power of the disks behind its hub; a disk&rsquo;s bridge stuck since
+Oct 25 would have been reset by those reboots.</li>
+</ul>
+</dd>
+<dt>what</dt>
+<dd>an extended self-test of bebe started on Oct 25 09:37, due to end at 15:07; the block below reads it.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-selftest"></div>
+<p><a id="code-snippet--elderberry-bebe-selftest"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry sudo -n smartctl -l selftest /dev/sdb <span style="color:#1f2328">|</span> sed -n <span style="color:#0a3069">&#39;/^Num/,$p&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Num  Test_Description    Status                  Remaining  LifeTime(hours)  LBA_of_first_error
+</span></span><span style="display:flex;"><span># 1  Extended offline    Completed without error       00%     14027         -
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>bebe is healthy: the full surface read without error, and SMART shows no bad sector; its Oct 25
+I/O errors came from the USB link dropping, not from the drive.</dd>
+<dt>what</dt>
+<dd>USB3 link power management, LPM, had U1 and U2 enabled on 2-1.2; usbcore.quirks <code>0480:0905:k</code> turns it
+off for bebe&rsquo;s bridge, written to cmdline.txt by the fabfile&rsquo;s setup_smartd.</dd>
+<dt>what</dt>
+<dd>elderberry rebooted on Nov 01 at 19:22 with that quirk; 2-1.2 no longer shows usb3_hardware_lpm files,
+which the kernel creates only when LPM is on.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-resets-without-lpm"></div>
+<p><a id="code-snippet--elderberry-bebe-resets-without-lpm"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;journalctl --dmesg --boot=0 --no-pager --grep=&#39;usb 2-1\.2: reset&#39;&#34;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> awk <span style="color:#0a3069">&#39;/^--/ { next }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">           { t = $1 &#34; &#34; $2 &#34; &#34; substr($3, 1, 5); if (t != last) { n++; if (!first) first = t }; last = t }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">           END { print n + 0, &#34;resets, first&#34;, first, &#34;last&#34;, last }&#39;</span>
+</span></span><span style="display:flex;"><span>ssh -n elderberry uptime
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>0 resets, first  last
+</span></span><span style="display:flex;"><span> 11:34:18 up 16:12,  0 user,  load average: 0.25, 0.42, 0.30
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>before, bebe reset 28 times a day, the first 12 min after boot; 16 h without LPM, it reset none.</dd>
+<dt>therefore</dt>
+<dd>LPM caused bebe&rsquo;s resets.</dd>
+<dt>what</dt>
+<dd>on Nov 12 morning the user saw input/output errors on elderberry; the block below reads its kernel.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-ext4-nov-12"></div>
+<p><a id="code-snippet--elderberry-bebe-ext4-nov-12"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;journalctl --dmesg --since=2026-11-12 --until=&#39;2026-11-12 12:00&#39; --no-pager --grep=&#39;sd[ab]|usb 2-1&#39;&#34;</span>
+</span></span><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;journalctl -u nomad --since=2026-11-12 --no-pager --grep=&#39;node-id: input/output error&#39; | wc -l&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Nov 12 03:33:26 elderberry kernel: EXT4-fs error (device sda1): ext4_lookup:1858: inode #58720986: comm nomad: iget: checksum invalid
+</span></span><span style="display:flex;"><span>Nov 12 03:33:26 elderberry kernel: Aborting journal on device sda1-8.
+</span></span><span style="display:flex;"><span>Nov 12 03:33:27 elderberry kernel: EXT4-fs (sda1): Remounting filesystem read-only
+</span></span><span style="display:flex;"><span>2336
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>since the Nov 01 reboot sda1 is bebe, by lsblk; nomad keeps its data there, mounted on /nd.</dd>
+<dt>what</dt>
+<dd>at 03:33 ext4 found an inode on bebe whose checksum no longer matched, and remounted bebe read-only.</dd>
+<dt>what</dt>
+<dd>no USB reset or I/O error came before it: the drive returned the data, but the data was wrong.</dd>
+<dt>what</dt>
+<dd>since then nomad fails to start every 10 s, unable to read /nd/server/node-id; 2336 lines by now.</dd>
+<dt>therefore</dt>
+<dd>bebe&rsquo;s filesystem is damaged; the block below reads the bad inode with debugfs, read-only, and
+bebe&rsquo;s SMART.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-bad-inode"></div>
+<p><a id="code-snippet--elderberry-bebe-bad-inode"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#953800">dev</span><span style="color:#0550ae">=</span><span style="color:#cf222e">$(</span>ssh -n elderberry findmnt -n -o SOURCE --target /media/sam/bebe<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#6639ba">echo</span> <span style="color:#0a3069">&#34;bebe is </span><span style="color:#953800">$dev</span><span style="color:#0a3069">&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># -n: read the inode despite its bad checksum</span>
+</span></span><span style="display:flex;"><span>ssh -n elderberry sudo -n debugfs -c -n -R <span style="color:#0a3069">&#34;&#39;ncheck 58720986&#39;&#34;</span> <span style="color:#953800">$dev</span> 2&gt;<span style="color:#1f2328">&amp;</span><span style="color:#0550ae">1</span> <span style="color:#1f2328">|</span> tail -n +2
+</span></span><span style="display:flex;"><span>ssh -n elderberry sudo -n debugfs -c -n -R <span style="color:#0a3069">&#34;&#39;stat &lt;58720986&gt;&#39;&#34;</span> <span style="color:#953800">$dev</span> 2&gt;<span style="color:#1f2328">&amp;</span><span style="color:#0550ae">1</span> <span style="color:#1f2328">|</span> sed -n <span style="color:#0a3069">&#39;2,15p&#39;</span>
+</span></span><span style="display:flex;"><span>ssh -n elderberry sudo -n smartctl -A <span style="color:#0a3069">${</span><span style="color:#953800">dev</span><span style="color:#1f2328">%1</span><span style="color:#0a3069">}</span> 2&gt;<span style="color:#1f2328">&amp;</span><span style="color:#0550ae">1</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Reallocated|Pending|Uncorrect|CRC|Power_Cycle|Load_Cycle|G-Sense|Power-Off&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>bebe is /dev/sda1
+</span></span><span style="display:flex;"><span>Inode	Pathname
+</span></span><span style="display:flex;"><span>58720986	/tmp/nomad/alloc/dde8fd31-dd2e-f94e-2276-8bd12d706565/springchargeperiodiczigbee0052/tmp
+</span></span><span style="display:flex;"><span>Inode: 58720986   Type: directory    Mode:  01777   Flags: 0x80000
+</span></span><span style="display:flex;"><span>Generation: 1744401510    Version: 0x00000000:00000003
+</span></span><span style="display:flex;"><span>User: 65534   Group: 65534   Project:     0   Size: 4096
+</span></span><span style="display:flex;"><span>File ACL: 0
+</span></span><span style="display:flex;"><span>Links: 2   Blockcount: 8
+</span></span><span style="display:flex;"><span>Fragment:  Address: 0    Number: 0    Size: 0
+</span></span><span style="display:flex;"><span> ctime: 0x6ae78561:6f3fe438 -- Sun Nov  1 19:30:57 2026
+</span></span><span style="display:flex;"><span> atime: 0x6ae78561:6f3fe438 -- Sun Nov  1 19:30:57 2026
+</span></span><span style="display:flex;"><span> mtime: 0x6ae78561:6f3fe438 -- Sun Nov  1 19:30:57 2026
+</span></span><span style="display:flex;"><span>crtime: 0x6ae78561:6f3fe438 -- Sun Nov  1 19:30:57 2026
+</span></span><span style="display:flex;"><span>Size of extra inode fields: 32
+</span></span><span style="display:flex;"><span>Inode checksum: 0xdb9d74e0
+</span></span><span style="display:flex;"><span>EXTENTS:
+</span></span><span style="display:flex;"><span>(0):234889761
+</span></span><span style="display:flex;"><span>  5 Reallocated_Sector_Ct   0x0033   100   100   050    Pre-fail  Always       -       0
+</span></span><span style="display:flex;"><span> 12 Power_Cycle_Count       0x0032   100   100   000    Old_age   Always       -       35
+</span></span><span style="display:flex;"><span>191 G-Sense_Error_Rate      0x0032   100   100   000    Old_age   Always       -       25
+</span></span><span style="display:flex;"><span>192 Power-Off_Retract_Count 0x0032   100   100   000    Old_age   Always       -       29
+</span></span><span style="display:flex;"><span>193 Load_Cycle_Count        0x0032   100   100   000    Old_age   Always       -       1930
+</span></span><span style="display:flex;"><span>196 Reallocated_Event_Count 0x0032   100   100   000    Old_age   Always       -       0
+</span></span><span style="display:flex;"><span>197 Current_Pending_Sector  0x0032   100   100   000    Old_age   Always       -       0
+</span></span><span style="display:flex;"><span>198 Offline_Uncorrectable   0x0030   100   100   000    Old_age   Offline      -       0
+</span></span><span style="display:flex;"><span>199 UDMA_CRC_Error_Count    0x0032   200   200   000    Old_age   Always       -       0
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>the bad inode is the tmp dir of nomad allocation dde8fd31, the one nomad was deleting at 03:33.</dd>
+<dt>what</dt>
+<dd>its Nov 01 19:30 times are another inode&rsquo;s bytes, copied there: the garbage-blocks block below shows it.</dd>
+<dt>what</dt>
+<dd>SMART shows no bad or pending sector and no transfer error; power cycles are at 35, 18 on Oct 25.</dd>
+<dt>therefore</dt>
+<dd>the drive reads its sectors fine; the bytes it stored for that inode were already wrong.</dd>
+<dt>what</dt>
+<dd>the block below prints smartd&rsquo;s readings since Nov 01 where attribute 12 or 192 moved.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-power-cycles-nov"></div>
+<p><a id="code-snippet--elderberry-bebe-power-cycles-nov"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry cat /var/lib/smartmontools/attrlog.TOSHIBA_MQ04UBD200-946QP32AT.ata.csv <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> awk -F<span style="color:#0a3069">&#39;\t&#39;</span> <span style="color:#0a3069">&#39;$1 &gt;= &#34;2026-11-01&#34; { for (i = 2; i &lt;= NF; i++) { split($i, a, &#34;;&#34;); if (a[1] == 12) c = a[3]
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                                                                      if (a[1] == 192) r = a[3] }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                                       if (c r != last) print $1, &#34;power cycles&#34;, c, &#34;power-off retracts&#34;, r
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                                       last = c r; t = $1 }
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">                 END { print t, &#34;last reading&#34; }&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>2026-11-01 00:15:59; power cycles 35 power-off retracts 29
+</span></span><span style="display:flex;"><span>2026-11-12 06:52:18; last reading
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>bebe&rsquo;s power cycles stayed at 35 from Nov 01 to 12; even the 19:22 reboot did not cut its power.</dd>
+<dt>therefore</dt>
+<dd>no reset and no power cut came through Nov 12: the drive, its case or the Pi wrote it wrong.</dd>
+<dt>what</dt>
+<dd>e2fsck -n counts the bad inodes, read-only.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-e2fsck"></div>
+<p><a id="code-snippet--elderberry-bebe-e2fsck"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;sudo -n e2fsck -fn \$(findmnt -n -o SOURCE --target /media/sam/bebe)&#34;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    &gt; .agent-shell/tmp/elderberry-bebe-e2fsck.txt 2&gt;<span style="color:#1f2328">&amp;</span><span style="color:#0550ae">1</span>
+</span></span><span style="display:flex;"><span><span style="color:#6639ba">echo</span> <span style="color:#0a3069">&#34;exit </span><span style="color:#953800">$?</span><span style="color:#0a3069">&#34;</span>
+</span></span><span style="display:flex;"><span>grep -c -i checksum .agent-shell/tmp/elderberry-bebe-e2fsck.txt
+</span></span><span style="display:flex;"><span>grep -E <span style="color:#0a3069">&#39;^Pass|files|blocks$&#39;</span> .agent-shell/tmp/elderberry-bebe-e2fsck.txt
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>exit 12
+</span></span><span style="display:flex;"><span>47
+</span></span><span style="display:flex;"><span>Warning: skipping journal recovery because doing a read-only filesystem check.
+</span></span><span style="display:flex;"><span>Pass 1: Checking inodes, blocks, and sizes
+</span></span><span style="display:flex;"><span>Pass 1B: Rescanning for multiply-claimed blocks
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>pass 1 read every inode; the bad ones all lie in 58720977-58720992 and 58721009-58721040.</dd>
+<dt>what</dt>
+<dd>58720993-58721008 between them are sane; each run starts at 1 + a multiple of 16 and spans 16 or 32.</dd>
+<dt>therefore</dt>
+<dd>whole 4 KiB blocks of the inode table hold garbage, not a flipped bit: a write landed in the
+wrong place or whole blocks came back wrong.</dd>
+<dt>what</dt>
+<dd>pass 1B, looking for blocks two inodes claim, aborted on the first bad inode: exit 12 is 8 + 4.</dd>
+<dt>what</dt>
+<dd>the full output is in .agent-shell/tmp/elderberry-bebe-e2fsck.txt.</dd>
+<dt>what</dt>
+<dd>the block below finds where the first inode of each bad run lies and dumps the start of that block:
+another file&rsquo;s bytes there mean a write sent to the wrong place, noise means the drive.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-garbage-blocks"></div>
+<p><a id="code-snippet--elderberry-bebe-garbage-blocks"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#953800">dev</span><span style="color:#0550ae">=</span><span style="color:#cf222e">$(</span>ssh -n elderberry findmnt -n -o SOURCE --target /media/sam/bebe<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span>ssh -n elderberry sudo -n debugfs -c -n -R stats <span style="color:#953800">$dev</span> 2&gt;/dev/null <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;^(Block|Inode) size&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">for</span> inode in <span style="color:#0550ae">58720977</span> <span style="color:#0550ae">58720993</span> <span style="color:#0550ae">58721009</span> <span style="color:#0550ae">58721025</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">do</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#953800">block</span><span style="color:#0550ae">=</span><span style="color:#cf222e">$(</span>ssh -n elderberry sudo -n debugfs -c -n -R <span style="color:#0a3069">&#34;&#39;imap &lt;</span><span style="color:#953800">$inode</span><span style="color:#0a3069">&gt;&#39;&#34;</span> <span style="color:#953800">$dev</span> 2&gt;/dev/null <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>                <span style="color:#1f2328">|</span> awk <span style="color:#0a3069">&#39;/located at block/ { sub(&#34;,&#34;, &#34;&#34;, $4); print $4 }&#39;</span><span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#6639ba">echo</span> <span style="color:#0a3069">&#34;== inode </span><span style="color:#953800">$inode</span><span style="color:#0a3069"> is in block </span><span style="color:#953800">$block</span><span style="color:#0a3069">&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#57606a"># 58720993 is the sane run between the bad ones, to compare</span>
+</span></span><span style="display:flex;"><span>    ssh -n elderberry sudo -n debugfs -c -n -R <span style="color:#0a3069">&#34;&#39;block_dump </span><span style="color:#953800">$block</span><span style="color:#0a3069">&#39;&#34;</span> <span style="color:#953800">$dev</span> 2&gt;/dev/null <span style="color:#1f2328">|</span> head -n <span style="color:#0550ae">24</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">done</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Block size:               4096
+</span></span><span style="display:flex;"><span>Inode size:	          256
+</span></span><span style="display:flex;"><span>== inode 58720977 is in block 234881101
+</span></span><span style="display:flex;"><span>0000  8011 0000 0000 0000 ca7e f36a ca7e f36a  .........~.j.~.j
+</span></span><span style="display:flex;"><span>0020  ca7e f36a 0000 0000 0000 0100 0000 0000  .~.j............
+</span></span><span style="display:flex;"><span>...
+</span></span><span style="display:flex;"><span>0400  ff41 feff 0010 0000 0462 f26a 0462 f26a  .A.......b.j.b.j
+</span></span><span style="display:flex;"><span>...
+</span></span><span style="display:flex;"><span>== inode 58720993 is in block 234881102
+</span></span><span style="display:flex;"><span>0000  8011 0000 0000 0000 ca7e f36a ca7e f36a  .........~.j.~.j
+</span></span><span style="display:flex;"><span>0020  ca7e f36a 0000 0000 0000 0100 0000 0000  .~.j............
+</span></span><span style="display:flex;"><span>...
+</span></span><span style="display:flex;"><span>0400  ff41 feff 0010 0000 0462 f26a 0462 f26a  .A.......b.j.b.j
+</span></span><span style="display:flex;"><span>...
+</span></span><span style="display:flex;"><span>== inode 58721009 is in block 234881103
+</span></span><span style="display:flex;"><span>0000  ff41 feff 0010 0000 a4cf f36a a4cf f36a  .A.........j...j
+</span></span><span style="display:flex;"><span>...
+</span></span><span style="display:flex;"><span>== inode 58721025 is in block 234881104
+</span></span><span style="display:flex;"><span>0000  ff41 feff 0010 0000 28d3 f36a 28d3 f36a  .A......(..j(..j
+</span></span><span style="display:flex;"><span>...
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>the dump&rsquo;s offsets are octal: 24 lines show the first 512 bytes, 2 inodes, of each block.</dd>
+<dt>what</dt>
+<dd>those bytes in bad block 234881101 equal those of the sane block 234881102 after it, byte for byte.</dd>
+<dt>therefore</dt>
+<dd>101 holds a copy of 102: inodes meant for one block were written one block off. Their checksum
+covers the inode number, so in the wrong place every one fails.</dd>
+<dt>what</dt>
+<dd>the copy&rsquo;s first inode was changed at 0x6af37eca, Nov 10 21:30:02; 103&rsquo;s at Nov 11 03:15, 104&rsquo;s at 03:30.</dd>
+<dt>therefore</dt>
+<dd>the damage was written between Nov 10 21:30 and Nov 12 03:33.</dd>
+<dt>what</dt>
+<dd>the full output is in .agent-shell/tmp/elderberry-bebe-garbage-blocks.txt.</dd>
+<dt>what</dt>
+<dd>the block below copies blocks 234881096 to 234881111 of bebe here and finds every 256-byte inode slot
+whose bytes appear elsewhere among them.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-bebe-table-copies"></div>
+<p><a id="code-snippet--elderberry-bebe-table-copies"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#953800">dev</span><span style="color:#0550ae">=</span><span style="color:#cf222e">$(</span>ssh -n elderberry findmnt -n -o SOURCE --target /media/sam/bebe<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span>ssh -n elderberry sudo -n dd <span style="color:#cf222e">if</span><span style="color:#0550ae">=</span><span style="color:#953800">$dev</span> <span style="color:#953800">bs</span><span style="color:#0550ae">=</span><span style="color:#0550ae">4096</span> <span style="color:#953800">skip</span><span style="color:#0550ae">=</span><span style="color:#0550ae">234881096</span> <span style="color:#953800">count</span><span style="color:#0550ae">=</span><span style="color:#0550ae">16</span> <span style="color:#953800">status</span><span style="color:#0550ae">=</span>none <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    &gt; .agent-shell/tmp/elderberry-bebe-table.bin
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># one line per inode slot: block, slot, md5 of its 256 bytes</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">for</span> i in <span style="color:#cf222e">$(</span>seq <span style="color:#0550ae">0</span> 255<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">do</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#953800">sum</span><span style="color:#0550ae">=</span><span style="color:#cf222e">$(</span>dd <span style="color:#cf222e">if</span><span style="color:#0550ae">=</span>.agent-shell/tmp/elderberry-bebe-table.bin <span style="color:#953800">bs</span><span style="color:#0550ae">=</span><span style="color:#0550ae">256</span> <span style="color:#953800">skip</span><span style="color:#0550ae">=</span><span style="color:#953800">$i</span> <span style="color:#953800">count</span><span style="color:#0550ae">=</span><span style="color:#0550ae">1</span> <span style="color:#953800">status</span><span style="color:#0550ae">=</span>none <span style="color:#1f2328">|</span> md5sum <span style="color:#1f2328">|</span> cut -c1-12<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#6639ba">echo</span> <span style="color:#0a3069">&#34;</span><span style="color:#cf222e">$((</span><span style="color:#0550ae">234881096</span> <span style="color:#0550ae">+</span> i <span style="color:#0550ae">/</span> <span style="color:#0550ae">16</span><span style="color:#cf222e">))</span><span style="color:#0a3069"> </span><span style="color:#cf222e">$((</span>i <span style="color:#0550ae">%</span> <span style="color:#0550ae">16</span><span style="color:#cf222e">))</span><span style="color:#0a3069"> </span><span style="color:#953800">$sum</span><span style="color:#0a3069">&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">done</span> &gt; .agent-shell/tmp/elderberry-bebe-table-slots.txt
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># slots sharing their bytes with another slot</span>
+</span></span><span style="display:flex;"><span>awk <span style="color:#0a3069">&#39;{ n[$3]++; s[$3] = s[$3] &#34; &#34; $1 &#34;:&#34; $2 } END { for (h in n) if (n[h] &gt; 1) print s[h] }&#39;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    .agent-shell/tmp/elderberry-bebe-table-slots.txt <span style="color:#1f2328">|</span> sort
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>234881101:0 234881102:0
+</span></span><span style="display:flex;"><span>... slots 1 to 6, 8, 9, 14, 15 alike
+</span></span><span style="display:flex;"><span>234881103:0 234881110:0
+</span></span><span style="display:flex;"><span>... slots 1 to 13, 15 alike
+</span></span><span style="display:flex;"><span>234881104:0 234881111:0
+</span></span><span style="display:flex;"><span>... slots 1 to 12 alike
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>each bad block is a copy of another inode-table block: 101 of 102, 103 of 110, 104 of 111.</dd>
+<dt>what</dt>
+<dd>the few slots that differ were changed in the original later: the copy is an older version of it.</dd>
+<dt>therefore</dt>
+<dd>three writes put their 4 KiB at the wrong block, 1 or 7 blocks before where it belonged.</dd>
+<dt>what</dt>
+<dd>nothing in the kernel log from Nov 10 21:00 to Nov 12 03:33 but docker, and drop_caches at 00:00.</dd>
+<dt>therefore</dt>
+<dd>no layer saw an error: the writes were misplaced silently. The 00:00 drop_caches made the kernel
+read the table again from disk, which is why it found the damage that night.</dd>
+</dl>
+<!--listend-->
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;lsusb -t; lsusb; cat /sys/block/sda/device/queue_depth /sys/block/sda/queue/max_sectors_kb&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>/:  Bus 02.Port 1: Dev 1, Class=root_hub, Driver=xhci-hcd/1p, 5000M
+</span></span><span style="display:flex;"><span>    |__ Port 1: Dev 2, If 0, Class=Hub, Driver=hub/4p, 5000M
+</span></span><span style="display:flex;"><span>        |__ Port 2: Dev 3, If 0, Class=Mass Storage, Driver=usb-storage, 5000M
+</span></span><span style="display:flex;"><span>        |__ Port 3: Dev 4, If 0, Class=Mass Storage, Driver=usb-storage, 5000M
+</span></span><span style="display:flex;"><span>Bus 002 Device 004: ID 0bc2:2344 Seagate RSS LLC Portable
+</span></span><span style="display:flex;"><span>Bus 002 Device 003: ID 0480:0905 Toshiba America Inc EXTERNAL_USB
+</span></span><span style="display:flex;"><span>Bus 002 Device 002: ID 2e8a:000e Raspberry Pi USB3 HUB
+</span></span><span style="display:flex;"><span>1
+</span></span><span style="display:flex;"><span>1024
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>bebe runs on usb-storage, one command at a time, behind the same Pi hub as thargosbackup.</dd>
+<dt>therefore</dt>
+<dd>no queue of commands could swap their data; the wrong address came from the Pi or bebe&rsquo;s case.</dd>
+<dt>what</dt>
+<dd>e2fsck -fn on thargosbackup tells them apart: damage there too blames the Pi, none blames bebe.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-thargosbackup-e2fsck"></div>
+<p><a id="code-snippet--elderberry-thargosbackup-e2fsck"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;sudo -n e2fsck -fn \$(findmnt -n -o SOURCE --target /media/sam/thargosbackup)&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>e2fsck 1.47.0 (5-Feb-2023)
+</span></span><span style="display:flex;"><span>Warning!  /dev/sdb1 is mounted.
+</span></span><span style="display:flex;"><span>Warning: skipping journal recovery because doing a read-only filesystem check.
+</span></span><span style="display:flex;"><span>Pass 1: Checking inodes, blocks, and sizes
+</span></span><span style="display:flex;"><span>Pass 2: Checking directory structure
+</span></span><span style="display:flex;"><span>Pass 3: Checking directory connectivity
+</span></span><span style="display:flex;"><span>Pass 4: Checking reference counts
+</span></span><span style="display:flex;"><span>Pass 5: Checking group summary information
+</span></span><span style="display:flex;"><span>thargosbackup: 567486/122101760 files (4.4% non-contiguous), 275789363/488378389 blocks
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>thargosbackup is clean, behind the same Pi, hub, kernel and driver.</dd>
+<dt>therefore</dt>
+<dd>the misplaced writes come from bebe&rsquo;s side: its Toshiba case 0480:0905, the one that already
+needed LPM off, or the drive in it. thargosbackup writes less, so the Pi is less likely, not ruled out.</dd>
+</dl>
+<h4 id="2b34b539-d34c-41cd-8672-5db8e45a160b">how to put bebe back</h4>
+<dl>
+<dt>what</dt>
+<dd>/nd is a bind of bebe&rsquo;s tmp/nomad, made by nomad&rsquo;s ExecStartPre, see
+<a href="~/perso/perso/nomad/rpi/fabfile.py">the fabfile&rsquo;s nomad unit</a>; nomad&rsquo;s allocs mount below it.</dd>
+<dt>so</dt>
+<dd>stop nomad, unmount /nd with what lies below it, then bebe, repair it unmounted, mount it back as
+udiskie does, and start nomad, which binds /nd again.</dd>
+</dl>
+<!--listend-->
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#953800">dev</span><span style="color:#0550ae">=</span><span style="color:#cf222e">$(</span>findmnt -n -o SOURCE --target /media/sam/bebe<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span>sudo systemctl stop nomad
+</span></span><span style="display:flex;"><span>sudo umount -R /nd
+</span></span><span style="display:flex;"><span>sudo umount /media/sam/bebe
+</span></span><span style="display:flex;"><span>sudo e2fsck -fy <span style="color:#953800">$dev</span>
+</span></span><span style="display:flex;"><span>udisksctl mount -b <span style="color:#953800">$dev</span>
+</span></span><span style="display:flex;"><span>sudo systemctl start nomad
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>e2fsck clears the 48 inodes whose checksum fails; files they held go, or land in lost+found.</dd>
+<dt>what</dt>
+<dd>the bridge stays: it may misplace writes again, silently, and the next drop_caches finds it.</dd>
+</dl>
+<h4 id="0328b8bf-9bc3-481b-b209-05a7bc13029a">moving a disk to btrfs in place</h4>
+<dl>
+<dt>why</dt>
+<dd>btrfs checksums data too, and a scheduled scrub rereads it all, so damage shows before a service
+reads it<sup id="fnref:25"><a href="#fn:25" class="footnote-ref" role="doc-noteref">25</a></sup>.</dd>
+<dt>how</dt>
+<dd>btrfs-convert turns the ext4 into btrfs on the same disk, keeping the files; it needs the ext4
+clean first, and some free space it cannot foretell<sup id="fnref:26"><a href="#fn:26" class="footnote-ref" role="doc-noteref">26</a></sup>.</dd>
+<dt>what</dt>
+<dd>its docs advise mkfs and a copy rather than the conversion; you chose the same disk.</dd>
+<dt>how</dt>
+<dd>unmount every mount of the device, /nd&rsquo;s bind too, convert it, mount it back as udiskie does.</dd>
+</dl>
+<!--listend-->
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#953800">dev</span><span style="color:#0550ae">=</span><span style="color:#cf222e">$(</span>findmnt -n -o SOURCE --target /media/sam/bebe<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span>sudo systemctl stop nomad
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># -R: nomad&#39;s allocs mount below /nd</span>
+</span></span><span style="display:flex;"><span>findmnt -rn -o TARGET -S <span style="color:#953800">$dev</span> <span style="color:#1f2328">|</span> tac <span style="color:#1f2328">|</span> xargs -r -n1 sudo umount -R
+</span></span><span style="display:flex;"><span>sudo e2fsck -fvy <span style="color:#953800">$dev</span>
+</span></span><span style="display:flex;"><span>sudo btrfs-convert <span style="color:#953800">$dev</span>
+</span></span><span style="display:flex;"><span>udisksctl mount -b <span style="color:#953800">$dev</span>
+</span></span><span style="display:flex;"><span>sudo systemctl start nomad
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>the ext4 stays in the ext2_saved subvolume: btrfs-convert -r rolls back, until it is deleted or
+a balance runs<sup id="fnref1:26"><a href="#fn:26" class="footnote-ref" role="doc-noteref">26</a></sup>.</dd>
+<dt>how</dt>
+<dd>once satisfied, delete ext2_saved to free its space.</dd>
+<dt>how</dt>
+<dd>btrfsmaintenance runs the scrub on a timer, at idle IO priority; its mountpoint « auto » takes
+every mounted btrfs, so no disk is named<sup id="fnref:27"><a href="#fn:27" class="footnote-ref" role="doc-noteref">27</a></sup>.</dd>
+</dl>
+<h4 id="a65114ee-8b7e-43f6-894f-c3ffcc7cdca4">how people deal with disks that lie</h4>
+<dl>
+<dt>what</dt>
+<dd>disks are known to corrupt silently: a 41-month study of 1.53 million drives found more than 400,000
+checksum mismatches, an order of magnitude more often on nearline disks and their adapters<sup id="fnref:28"><a href="#fn:28" class="footnote-ref" role="doc-noteref">28</a></sup>.</dd>
+<dt>therefore</dt>
+<dd>filesystems stopped trusting the disk and checksum what they store: ext4 its metadata since
+2012<sup id="fnref:29"><a href="#fn:29" class="footnote-ref" role="doc-noteref">29</a></sup>, which is how bebe&rsquo;s damage got caught at all.</dd>
+<dt>what</dt>
+<dd>a checksum only detects: btrfs scrub detects data errors too, and repairs only from another good
+replica<sup id="fnref1:25"><a href="#fn:25" class="footnote-ref" role="doc-noteref">25</a></sup>.</dd>
+<dt>therefore</dt>
+<dd>the repair is a copy elsewhere, on another disk or another pi; checksums only tell which copy
+is bad.</dd>
+</dl>
+<h4 id="40a25bce-7872-4eea-8d3d-a216c4cdd516">catching it sooner</h4>
+<dl>
+<dt>what</dt>
+<dd>bebe&rsquo;s damage sat a day unseen because the kernel served its inodes from RAM; ext4 checks an inode&rsquo;s
+checksum when it reads it from disk.</dd>
+<dt>so</dt>
+<dd>a probe dropping the inode caches then stating every file makes ext4 check every inode; lokiwatcher
+already alerts on the EXT4-fs line that follows.</dd>
+<dt>what</dt>
+<dd>nothing names a disk or a pi: each run takes whatever ext4 is mounted, once per device, on every nomad
+node. The blocks below time one run, to pick its period.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="inode-probe-remote"></div>
+<p><a id="code-snippet--inode-probe-remote"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#57606a"># the probe is for the pis deploy sets up, which give sam sudo without password</span>
+</span></span><span style="display:flex;"><span>sudo -n <span style="color:#6639ba">true</span> <span style="color:#0550ae">||</span> <span style="color:#0550ae">{</span> <span style="color:#6639ba">echo</span> <span style="color:#0a3069">&#34;no passwordless sudo: not a pi deploy set up&#34;</span><span style="color:#1f2328">;</span> exit<span style="color:#1f2328">;</span> <span style="color:#0550ae">}</span>
+</span></span><span style="display:flex;"><span>sudo -n sh -c <span style="color:#0a3069">&#34;sync; echo 2 &gt; /proc/sys/vm/drop_caches&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># one mount per device: /nd is a bind of a disk already listed; -l, as a tree prefixes targets</span>
+</span></span><span style="display:flex;"><span>findmnt -l -t ext4 -n -o SOURCE,TARGET <span style="color:#1f2328">|</span> awk <span style="color:#0a3069">&#39;{ sub(/\[.*/, &#34;&#34;, $1) } !seen[$1]++ { print $2 }&#39;</span> <span style="color:#1f2328">|</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#cf222e">while</span> <span style="color:#6639ba">read</span> -r mnt
+</span></span><span style="display:flex;"><span>    <span style="color:#cf222e">do</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#953800">start</span><span style="color:#0550ae">=</span><span style="color:#cf222e">$(</span>date +%s<span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span>        sudo -n du -sx <span style="color:#0a3069">&#34;</span><span style="color:#953800">$mnt</span><span style="color:#0a3069">&#34;</span> &gt; /dev/null 2&gt;<span style="color:#1f2328">&amp;</span><span style="color:#0550ae">1</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#6639ba">echo</span> <span style="color:#0a3069">&#34;</span><span style="color:#953800">$mnt</span><span style="color:#0a3069"> </span><span style="color:#cf222e">$(</span>df --output<span style="color:#0550ae">=</span>iused <span style="color:#0a3069">&#34;</span><span style="color:#953800">$mnt</span><span style="color:#0a3069">&#34;</span> <span style="color:#1f2328">|</span> tail -n 1<span style="color:#cf222e">)</span><span style="color:#0a3069"> inodes </span><span style="color:#cf222e">$((</span> <span style="color:#cf222e">$(</span>date +%s<span style="color:#cf222e">)</span> <span style="color:#0550ae">-</span> start <span style="color:#cf222e">))</span><span style="color:#0a3069"> s&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#cf222e">done</span>
+</span></span></code></pre></div><div class="konix-block-name-marker" data-name="inode-probe-timing"></div>
+<p><a id="code-snippet--inode-probe-timing"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#cf222e">for</span> host in <span style="color:#cf222e">$(</span>nd node status <span style="color:#1f2328">|</span> awk <span style="color:#0a3069">&#39;NR &gt; 1 { print $4 }&#39;</span><span style="color:#cf222e">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">do</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#6639ba">echo</span> <span style="color:#0a3069">&#34;== </span><span style="color:#953800">$host</span><span style="color:#0a3069">&#34;</span>
+</span></span><span style="display:flex;"><span>    ssh <span style="color:#953800">$host</span> bash -s &lt; .agent-shell/tmp/inode-probe-remote.sh
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">done</span> &gt; .agent-shell/tmp/inode-probe-timing.txt 2&gt;<span style="color:#1f2328">&amp;</span><span style="color:#0550ae">1</span>
+</span></span></code></pre></div><h3 id="cfc3ab7b-ab24-4197-95ba-0a3195bf33d2">what happened to thargosbackup</h3>
+<div class="konix-block-name-marker" data-name="elderberry-thargosbackup"></div>
+<p><a id="code-snippet--elderberry-thargosbackup"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;journalctl --boot=all --no-pager --since=&#39;2026-10-25 08:30&#39; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    --grep=&#39;EXT4-fs \(sda1\)|lost sync page write|I/O error, dev sda, sector 0 &#39; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    | uniq --skip-fields=5 --count&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>1 Oct 25 08:34:17 elderberry kernel: EXT4-fs (sda1): unmounting filesystem 86280c29-3e3f-4303-9c45-30eb2587e5fa.
+</span></span><span style="display:flex;"><span>1 -- Boot ad5682ade90e4de7bfd365d41bc36b5e --
+</span></span><span style="display:flex;"><span>1 Oct 25 08:34:41 elderberry kernel: EXT4-fs (sda1): mounted filesystem 86280c29-3e3f-4303-9c45-30eb2587e5fa r/w with ordered data mode. Quota mode: none.
+</span></span><span style="display:flex;"><span>1 Oct 25 08:36:06 elderberry kernel: EXT4-fs (sda1): unmounting filesystem 86280c29-3e3f-4303-9c45-30eb2587e5fa.
+</span></span><span style="display:flex;"><span>1 Oct 25 08:39:11 elderberry kernel: Buffer I/O error on dev sda1, logical block 0, lost sync page write
+</span></span><span style="display:flex;"><span>1 Oct 25 08:39:11 elderberry kernel: EXT4-fs (sda1): I/O error while writing superblock
+</span></span><span style="display:flex;"><span>1 -- Boot 2bad0b7d4c954a4fb3d75a40f749b2b4 --
+</span></span><span style="display:flex;"><span>3 Oct 25 08:50:58 elderberry kernel: I/O error, dev sda, sector 0 op 0x0:(READ) flags 0x0 phys_seg 32 prio class 2
+</span></span><span style="display:flex;"><span>1 -- Boot 0773b3318bc14ba68b13617b1150183b --
+</span></span><span style="display:flex;"><span>3 Oct 25 09:13:50 elderberry kernel: I/O error, dev sda, sector 0 op 0x0:(READ) flags 0x0 phys_seg 32 prio class 2
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>thargosbackup failed a write to its superblock at 08:39, and since the 08:50 boot the kernel
+cannot read its sector 0.</dd>
+<dt>what</dt>
+<dd>smartctl gets no identity from it, with -d sat as without, -T permissive included: it gives no SMART
+data and takes no self-test.</dd>
+<dt>what</dt>
+<dd>on Oct 25 at 10:11 its USB device, 2-1.4, was unbound and bound again, and the reads it then failed
+came back with the sense below.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-thargosbackup-sense"></div>
+<p><a id="code-snippet--elderberry-thargosbackup-sense"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#34;journalctl --dmesg --no-pager --since=&#39;2026-10-25 10:11&#39; --until=&#39;2026-10-25 10:12:05&#39; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    --grep=&#39;Sense Key|ASC=|unable to read partition&#39;&#34;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Oct 25 10:11:59 elderberry kernel: sd 1:0:0:0: [sda] tag#16 Sense Key : 0x4 [current]
+</span></span><span style="display:flex;"><span>Oct 25 10:11:59 elderberry kernel: sd 1:0:0:0: [sda] tag#16 ASC=0x44 &lt;&lt;vendor&gt;&gt;ASCQ=0x81
+</span></span><span style="display:flex;"><span>Oct 25 10:11:59 elderberry kernel: sd 1:0:0:0: [sda] tag#18 Sense Key : 0x4 [current]
+</span></span><span style="display:flex;"><span>Oct 25 10:11:59 elderberry kernel: sd 1:0:0:0: [sda] tag#18 ASC=0x44 &lt;&lt;vendor&gt;&gt;ASCQ=0x81
+</span></span><span style="display:flex;"><span>Oct 25 10:11:59 elderberry kernel: sd 1:0:0:0: [sda] tag#16 Sense Key : 0x4 [current]
+</span></span><span style="display:flex;"><span>Oct 25 10:11:59 elderberry kernel: sd 1:0:0:0: [sda] tag#16 ASC=0x44 &lt;&lt;vendor&gt;&gt;ASCQ=0x81
+</span></span><span style="display:flex;"><span>Oct 25 10:11:59 elderberry kernel:  sda: unable to read partition table
+</span></span><span style="display:flex;"><span>Oct 25 10:12:00 elderberry kernel: sd 1:0:0:0: [sda] tag#19 Sense Key : 0x4 [current]
+</span></span><span style="display:flex;"><span>Oct 25 10:12:00 elderberry kernel: sd 1:0:0:0: [sda] tag#19 ASC=0x44 &lt;&lt;vendor&gt;&gt;ASCQ=0x81
+</span></span><span style="display:flex;"><span>Oct 25 10:12:04 elderberry kernel: sd 1:0:0:0: [sda] tag#17 Sense Key : 0x4 [current]
+</span></span><span style="display:flex;"><span>Oct 25 10:12:04 elderberry kernel: sd 1:0:0:0: [sda] tag#17 ASC=0x44 &lt;&lt;vendor&gt;&gt;ASCQ=0x81
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>sense key 4 is HARDWARE ERROR, and ASC 44h is INTERNAL TARGET FAILURE<sup id="fnref:30"><a href="#fn:30" class="footnote-ref" role="doc-noteref">30</a></sup>.
+<ul>
+<li><strong>therefore:</strong> the reads crossed the hub and came back with an answer: the enclosure itself, its bridge or
+its drive, reports a failure inside it.</li>
+</ul>
+</dd>
+<dt>therefore</dt>
+<dd>thargosbackup is not healthy: it reads nothing, not even sector 0, and reports a hardware
+failure; whether its bridge or its drive failed stays unknown while the drive stays in its enclosure.</dd>
+</dl>
+<h4 id="0b1dd6f9-1692-48ed-b7e9-c20ddcafa8d4">why no SMART error showed</h4>
+<dl>
+<dt>what</dt>
+<dd>smartd has skipped it on each start since Oct 07, while it still mounted: « /dev/sda [SAT], not
+ATA, no IDENTIFY DEVICE Structure »; /var/lib/smartmontools holds bebe&rsquo;s attrlog alone.</dd>
+<dt>what</dt>
+<dd>its bridge is USB 0bc2:2344; smartctl&rsquo;s drivedb gives every Seagate id -d sat, and -d sat,12 fails
+the same way, « unsupported field in scsi command ».</dd>
+<dt>what</dt>
+<dd>read as plain SCSI, the block below, it answers its identity but no SMART.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-thargosbackup-scsi"></div>
+<p><a id="code-snippet--elderberry-thargosbackup-scsi"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry sudo -n smartctl -d scsi -x /dev/sda <span style="color:#1f2328">|</span> sed -n <span style="color:#0a3069">&#39;/^Vendor/,$p&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Vendor:               Seagate
+</span></span><span style="display:flex;"><span>Product:              Portable
+</span></span><span style="display:flex;"><span>Revision:             0712
+</span></span><span style="display:flex;"><span>Compliance:           SPC-4
+</span></span><span style="display:flex;"><span>User Capacity:        2,000,398,933,504 bytes [2.00 TB]
+</span></span><span style="display:flex;"><span>Logical block size:   512 bytes
+</span></span><span style="display:flex;"><span>Physical block size:  4096 bytes
+</span></span><span style="display:flex;"><span>LU is fully provisioned
+</span></span><span style="display:flex;"><span>Logical Unit id:      0x3e41434d4a4b434d
+</span></span><span style="display:flex;"><span>Serial number:        NACMJKCM
+</span></span><span style="display:flex;"><span>Device type:          disk
+</span></span><span style="display:flex;"><span>Local Time is:        Sun Oct 25 21:12:47 2026 CET
+</span></span><span style="display:flex;"><span>SMART support is:     Unavailable - device lacks SMART capability.
+</span></span><span style="display:flex;"><span>Read Cache is:        Enabled
+</span></span><span style="display:flex;"><span>Writeback Cache is:   Enabled
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>=== START OF READ SMART DATA SECTION ===
+</span></span><span style="display:flex;"><span>Current Drive Temperature:     0 C
+</span></span><span style="display:flex;"><span>Drive Trip Temperature:        0 C
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>Error Counter logging not supported
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>No Self-tests have been logged
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>Device does not support Background scan results logging
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>its bridge passes none of the drive&rsquo;s SMART, before its failure as after: no SMART error could
+ever show; only the bridge&rsquo;s sense errors told of the failure.</dd>
+</dl>
+<h4 id="23f0b40e-a0bc-4502-9fe8-c6a2c9d024a4">behind the Raspberry Pi hub</h4>
+<dl>
+<dt>what</dt>
+<dd>since the Oct 27 hub swap, thargosbackup reads its partition table, recovers its EXT4 journal and
+mounts r/w, with no I/O error or sense line in the kernel log.</dd>
+<dt>what</dt>
+<dd>the block below reads 1 GiB at 20 spots, from sector 0 to the last 50 GiB.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-thargosbackup-spots"></div>
+<p><a id="code-snippet--elderberry-thargosbackup-spots"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#39;for i in $(seq 0 19); do s=$((i*23830)); printf &#34;spot %2d at %6d GiB: &#34; $i $((s*4/1024)); \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    sudo -n dd if=/dev/sda of=/dev/null bs=4M count=256 skip=$s iflag=direct 2&gt;&amp;1 | tail -n 1; done; \
+</span></span></span><span style="display:flex;"><span><span style="color:#0a3069">    journalctl -k --no-pager --since=-15min --grep=&#34;sda|Sense|I/O error&#34;&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>spot  0 at      0 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 7.79744 s, 138 MB/s
+</span></span><span style="display:flex;"><span>spot  1 at     93 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 7.69711 s, 139 MB/s
+</span></span><span style="display:flex;"><span>spot  2 at    186 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 7.80307 s, 138 MB/s
+</span></span><span style="display:flex;"><span>spot  3 at    279 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 8.15981 s, 132 MB/s
+</span></span><span style="display:flex;"><span>spot  4 at    372 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 8.70542 s, 123 MB/s
+</span></span><span style="display:flex;"><span>spot  5 at    465 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 8.92627 s, 120 MB/s
+</span></span><span style="display:flex;"><span>spot  6 at    558 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 9.14202 s, 117 MB/s
+</span></span><span style="display:flex;"><span>spot  7 at    651 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 8.65749 s, 124 MB/s
+</span></span><span style="display:flex;"><span>spot  8 at    744 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 9.0981 s, 118 MB/s
+</span></span><span style="display:flex;"><span>spot  9 at    837 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 9.1219 s, 118 MB/s
+</span></span><span style="display:flex;"><span>spot 10 at    930 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 9.43267 s, 114 MB/s
+</span></span><span style="display:flex;"><span>spot 11 at   1023 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 9.72574 s, 110 MB/s
+</span></span><span style="display:flex;"><span>spot 12 at   1117 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 10.3649 s, 104 MB/s
+</span></span><span style="display:flex;"><span>spot 13 at   1210 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 11.1028 s, 96.7 MB/s
+</span></span><span style="display:flex;"><span>spot 14 at   1303 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 11.1962 s, 95.9 MB/s
+</span></span><span style="display:flex;"><span>spot 15 at   1396 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 11.7539 s, 91.4 MB/s
+</span></span><span style="display:flex;"><span>spot 16 at   1489 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 12.9332 s, 83.0 MB/s
+</span></span><span style="display:flex;"><span>spot 17 at   1582 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 14.0079 s, 76.7 MB/s
+</span></span><span style="display:flex;"><span>spot 18 at   1675 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 15.3892 s, 69.8 MB/s
+</span></span><span style="display:flex;"><span>spot 19 at   1768 GiB: 1073741824 bytes (1.1 GB, 1.0 GiB) copied, 15.3917 s, 69.8 MB/s
+</span></span></code></pre></div><dl>
+<dt>what</dt>
+<dd>every spot read in full, and the speed falls smoothly from 139 to 70 MB/s, outer tracks to inner,
+as a sound disk&rsquo;s does; the kernel logged no sda error meanwhile.</dd>
+<dt>therefore</dt>
+<dd>thargosbackup reads well again; the Oct 25 failure followed the Genesys hub, not the drive,
+which overturns the not healthy verdict above.
+<ul>
+<li><strong>why:</strong> likely power: a bus-powered drive the hub starved fails inside its enclosure, which then reports
+a hardware error; the user&rsquo;s swap, not any test, makes this the fitting reading.</li>
+</ul>
+</dd>
+</dl>
+<h4 id="3be6ed20-a7d2-4d6f-be6b-be2f525fa8b3">its SMART, once Linux lets it through</h4>
+<dl>
+<dt>what</dt>
+<dd>Linux&rsquo;s uas driver sets NO_ATA_1X on every Seagate USB id, refusing the ATA pass-through smartctl
+needs; that, not the bridge, hid its SMART, as smartmontools ticket 1478 reports for the same 0bc2:2344.</dd>
+<dt>what</dt>
+<dd>on Nov 01 09:01 the quirk was emptied till next reboot, the disk unmounted and rebound:
+<code>echo 0bc2:2344: &gt; /sys/module/usb_storage/parameters/quirks</code>, then unbind and bind of usb 2-1.3.</dd>
+<dt>what</dt>
+<dd>the rebind found sda1 still held, likely by a container&rsquo;s mount namespace: device offline errors
+and an aborted journal on sda1; udisks remounted it as sdc1, recovering the journal.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-thargosbackup-smart"></div>
+<p><a id="code-snippet--elderberry-thargosbackup-smart"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#39;sudo -n smartctl -x $(readlink -f /dev/disk/by-label/thargosbackup | sed &#34;s/1$//&#34;)&#39;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> grep -E <span style="color:#0a3069">&#39;Device Model|overall-health|^ *(1|5|9|12|187|188|192|193|194|197|198|199) [A-Z]|Device Error Count|occurred at|No self-tests|Lifetime    Min/Max&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Device Model:     ST2000LM007-1R8174
+</span></span><span style="display:flex;"><span>SMART overall-health self-assessment test result: PASSED
+</span></span><span style="display:flex;"><span>  1 Raw_Read_Error_Rate     POSR--   079   064   006    -    70802898
+</span></span><span style="display:flex;"><span>  5 Reallocated_Sector_Ct   PO--CK   100   100   036    -    0
+</span></span><span style="display:flex;"><span>  9 Power_On_Hours          -O--CK   061   061   000    -    34775 (60 209 0)
+</span></span><span style="display:flex;"><span> 12 Power_Cycle_Count       -O--CK   100   100   020    -    36
+</span></span><span style="display:flex;"><span>187 Reported_Uncorrect      -O--CK   100   100   000    -    0
+</span></span><span style="display:flex;"><span>188 Command_Timeout         -O--CK   100   100   000    -    0
+</span></span><span style="display:flex;"><span>192 Power-Off_Retract_Count -O--CK   100   100   000    -    6
+</span></span><span style="display:flex;"><span>193 Load_Cycle_Count        -O--CK   073   073   000    -    54448
+</span></span><span style="display:flex;"><span>194 Temperature_Celsius     -O---K   030   050   000    -    30 (0 18 0 0 0)
+</span></span><span style="display:flex;"><span>197 Current_Pending_Sector  -O--C-   100   100   000    -    0
+</span></span><span style="display:flex;"><span>198 Offline_Uncorrectable   ----C-   100   100   000    -    0
+</span></span><span style="display:flex;"><span>199 UDMA_CRC_Error_Count    -OSRCK   200   200   000    -    0
+</span></span><span style="display:flex;"><span>Device Error Count: 8
+</span></span><span style="display:flex;"><span>Error 8 [7] occurred at disk power-on lifetime: 34658 hours (1444 days + 2 hours)
+</span></span><span style="display:flex;"><span>Error 7 [6] occurred at disk power-on lifetime: 34658 hours (1444 days + 2 hours)
+</span></span><span style="display:flex;"><span>Error 6 [5] occurred at disk power-on lifetime: 34658 hours (1444 days + 2 hours)
+</span></span><span style="display:flex;"><span>Error 5 [4] occurred at disk power-on lifetime: 34658 hours (1444 days + 2 hours)
+</span></span><span style="display:flex;"><span>Error 4 [3] occurred at disk power-on lifetime: 34658 hours (1444 days + 2 hours)
+</span></span><span style="display:flex;"><span>Error 3 [2] occurred at disk power-on lifetime: 15473 hours (644 days + 17 hours)
+</span></span><span style="display:flex;"><span>Error 2 [1] occurred at disk power-on lifetime: 13932 hours (580 days + 12 hours)
+</span></span><span style="display:flex;"><span>Error 1 [0] occurred at disk power-on lifetime: 13932 hours (580 days + 12 hours)
+</span></span><span style="display:flex;"><span>Lifetime    Min/Max Temperature:     18/53 Celsius
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>the drive inside is a Seagate ST2000LM007, 4 years powered on: no sector reallocated, pending
+or uncorrectable, no command timeout, no cable error; its SMART verdict is PASSED.</dd>
+<dt>what</dt>
+<dd>its 8 logged errors are all aborted commands, status 0x71 error 0x04, mostly IDLE IMMEDIATE right
+after IDENTIFY; the last five date from 107 h before, near the Oct 27 hub swap; none names a bad sector.</dd>
+<dt>what</dt>
+<dd>its load cycles, 54,396, are a tenth of the 600,000 Seagate rates such mobile drives for.</dd>
+<dt>what</dt>
+<dd>it has never run a self-test; the quirk lasts until elderberry&rsquo;s next reboot.</dd>
+<dt>what</dt>
+<dd>an extended self-test of thargosbackup started on Nov 01 at 09:13, due to end at 14:51; the block
+below reads it.</dd>
+</dl>
+<div class="konix-block-name-marker" data-name="elderberry-thargosbackup-selftest"></div>
+<p><a id="code-snippet--elderberry-thargosbackup-selftest"></a></p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>ssh -n elderberry <span style="color:#0a3069">&#39;sudo -n smartctl -l selftest $(readlink -f /dev/disk/by-label/thargosbackup | sed &#34;s/1$//&#34;)&#39;</span> <span style="color:#0a3069">\
+</span></span></span><span style="display:flex;"><span>    <span style="color:#1f2328">|</span> sed -n <span style="color:#0a3069">&#39;/^Num/,$p&#39;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Num  Test_Description    Status                  Remaining  LifeTime(hours)  LBA_of_first_error
+</span></span><span style="display:flex;"><span># 1  Extended offline    Completed without error       00%     34770         -
+</span></span></code></pre></div><dl>
+<dt>therefore</dt>
+<dd>the drive read its whole surface without error: thargosbackup is healthy.</dd>
+<dt>what</dt>
+<dd>since 18:27 the disk runs on usb-storage instead of uas, quirk <code>0bc2:2344:u</code>, which gives SMART
+without the empty quirk&rsquo;s reported risk of corrupt writes; the first rebind under it hung, the second worked.</dd>
+<dt>what</dt>
+<dd>the fabfile&rsquo;s setup_smartd writes that quirk into cmdline.txt, so it holds across reboots.</dd>
+</dl>
+<h2 id="notes-linking-here">Notes linking here</h2>
+<ul>
+<li><a href="/braindump/new-posts/migrate_an_ipfs_repo_off_a_failing_disk/">migrate an ipfs repo off a failing disk</a></li>
+</ul>
+<h2 id="permalink"><a href="/braindump/d54f7c8d-4f33-43c5-ae6f-65b30d726392?title=debug_health_of_my_ipfs_swarm">Permalink</a></h2>
+<style>
+.konix-block-name-marker { display: none; }
+.konix-named-block {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 0.65em;
+  padding: 1px 6px;
+  background: rgba(127, 127, 127, 0.25);
+  color: inherit;
+  border-radius: 0 4px 0 4px;
+  font-family: monospace;
+  line-height: 1.5;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.7;
+}
+.noweb-ref { text-decoration: underline dotted; }
+</style>
+<script>
+(function () {
+  document.addEventListener("DOMContentLoaded", function () {
+    // Attach the named-block labels at top-right of each code block.
+    document.querySelectorAll(".konix-block-name-marker").forEach(function (marker) {
+      var name = marker.getAttribute("data-name");
+      if (!name) return;
+      var slug = "code-snippet--" + name.replace(/[_/]/g, "-");
+      var anchor = document.getElementById(slug);
+      if (!anchor) return;
+      var blocks = Array.from(document.querySelectorAll(".highlight, pre"));
+      var container = blocks.find(function (b) {
+        return !b.contains(anchor) &&
+               (anchor.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      if (!container) return;
+      if (getComputedStyle(container).position === "static") {
+        container.style.position = "relative";
+      }
+      var label = document.createElement("span");
+      label.className = "konix-named-block";
+      label.textContent = name;
+      container.appendChild(label);
+    });
+
+    // Turn <<x>> patterns in code into anchor links.
+    document.querySelectorAll("pre code").forEach(function (code) {
+      code.innerHTML = code.innerHTML.replace(
+        /&lt;&lt;(.*?)&gt;&gt;/g,
+        function (match, inner) {
+          var n = inner
+            .replace(/<[^>]+>/g, "")
+            .replace(/\(.*\)\s*$/, "")
+            .trim();
+          if (!/^[A-Za-z0-9_./-]+$/.test(n)) return match;
+          var s = "code-snippet--" + n.replace(/[_/]/g, "-");
+          if (!document.getElementById(s)) return match;
+          return '<a href="#' + s + '" class="noweb-ref">&lt;&lt;' + inner + '&gt;&gt;</a>';
+        }
+      );
+    });
+  });
+})();
+</script>
+<div class="footnotes" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn:1">
+<p>« If the device reports failing health status, this means either that the device has
+already failed, or that it is predicting its own failure within the next 24 hours. » — primary,
+<a href="https://manpages.debian.org/trixie/smartmontools/smartctl.8.en.html">smartctl(8)</a>, smartmontools 7.4.&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:2">
+<p>« If the Normalized value is less than or equal to the Threshold value, then the
+Attribute is said to have failed. If the Attribute is a pre-failure Attribute, then disk failure is imminent. »
+— primary, <a href="https://manpages.debian.org/trixie/smartmontools/smartctl.8.en.html">smartctl(8)</a>,
+smartmontools 7.4.&#160;<a href="#fnref:2" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:3">
+<p>« Count of reallocated sectors. The raw value represents a count of the bad sectors that have been
+found and remapped. » — secondary,
+<a href="https://en.wikipedia.org/wiki/Self-Monitoring,_Analysis_and_Reporting_Technology">Wikipedia, S.M.A.R.T.</a>;
+attributes are vendor specific, and the 13 pages of Toshiba&rsquo;s
+<a href="https://toshiba.semicon-storage.com/content/dam/toshiba-ss-v2/master/en/storage/product/internal-specialty/cHDD-MQ04AB_Product-Manual.pdf">MQ04AB manual</a>,
+for roddenberry&rsquo;s MQ04ABD200, read on 2026-10-07, define none; gooseberry&rsquo;s drive model is not known.&#160;<a href="#fnref:3" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:4">
+<p>« Count of &ldquo;unstable&rdquo; sectors (waiting to be remapped, because of unrecoverable read errors). »
+— secondary,
+<a href="https://en.wikipedia.org/wiki/Self-Monitoring,_Analysis_and_Reporting_Technology">Wikipedia, S.M.A.R.T.</a>,
+same reason.&#160;<a href="#fnref:4" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:5">
+<p>« The count of errors in data transfer via the interface cable as determined by ICRC (Interface
+Cyclic Redundancy Check). » — secondary,
+<a href="https://en.wikipedia.org/wiki/Self-Monitoring,_Analysis_and_Reporting_Technology">Wikipedia, S.M.A.R.T.</a>,
+same reason.&#160;<a href="#fnref:5" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:6">
+<p>« Each day Backblaze records the SMART stats that are reported by the 67,814 hard drives
+we have spinning in our Sacramento data center. » — primary, Andy Klein,
+<a href="https://www.backblaze.com/blog/what-smart-stats-indicate-hard-drive-failures/">What SMART Stats Tell Us About
+Hard Drives</a>, Backblaze, 2016-10-06.&#160;<a href="#fnref:6" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:7">
+<p>« For the last few years we’ve used the following five SMART stats as a means of
+helping determine if a drive is going to fail. » « SMART 5 Reallocated Sectors Count », « SMART 187 Reported
+Uncorrectable Errors », « SMART 188 Command Timeout », « SMART 197 Current Pending Sector Count », « SMART 198
+Uncorrectable Sector Count » « When the RAW value for one of these five attributes is greater than zero, we
+have a reason to investigate. » — primary, Andy Klein,
+<a href="https://www.backblaze.com/blog/what-smart-stats-indicate-hard-drive-failures/">What SMART Stats Tell Us About
+Hard Drives</a>, Backblaze, 2016-10-06.&#160;<a href="#fnref:7" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:8">
+<p>« Operational drives with one or more of our five SMART stats greater than zero: 4.2%. »
+« Failed drives with one or more of our five SMART stats greater than zero: 76.7%. » — primary, Andy Klein,
+<a href="https://www.backblaze.com/blog/what-smart-stats-indicate-hard-drive-failures/">What SMART Stats Tell Us About
+Hard Drives</a>, Backblaze, 2016-10-06.</p>
+<!--more-->
+&#160;<a href="#fnref:8" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></li>
+<li id="fn:9">
+<p>« Returns the throttled state of the system. This is a bit pattern. A bit being set
+indicates the following meanings: » … « 16 | 0x10000 | Undervoltage has occurred » — primary,
+<a href="https://www.raspberrypi.com/documentation/computers/os.html">Raspberry Pi OS documentation</a>, vcgencmd
+get_throttled.&#160;<a href="#fnref:9" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:10">
+<p>« NUMXFERS : Number of transfers to battery since apcupsd startup » « LOTRANS : Input line
+voltage below which UPS will switch to battery » « HITRANS : Input line voltage above which UPS will switch to
+battery » — primary, <a href="https://manpages.debian.org/trixie/apcupsd/apcaccess.8.en.html">apcaccess(8)</a>,
+apcupsd 3.14.14.&#160;<a href="#fnref:10" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:11">
+<p>« journal log data will be stored only in memory » — primary,
+<a href="https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html">journald.conf(5)</a>, Storage=,
+the volatile value.&#160;<a href="#fnref:11" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:12">
+<p>« #define WRITE_10              0x2a » — primary,
+<a href="https://github.com/torvalds/linux/blob/master/include/scsi/scsi_proto.h">Linux include/scsi/scsi_proto.h</a>.&#160;<a href="#fnref:12" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:13">
+<p>« When the drive’s logic believes that a sector is damaged (typically as a result of
+recurring soft errors or a hard error) it can remap the faulty sector number to a new physical sector drawn
+from a pool of spares. Reallocation counts reflect the number of times this has happened, and is seen as an
+indication of drive surface wear. » « After their first reallocation, drives are over 14 times more likely to
+fail within 60 days than drives without reallocation counts, making the critical threshold for this parameter
+also one. » — primary, Pinheiro, Weber and Barroso,
+<a href="https://static.googleusercontent.com/media/research.google.com/en//archive/disk_failures.pdf">Failure Trends
+in a Large Disk Drive Population</a>, FAST'07, 2007, section 3.5.2.&#160;<a href="#fnref:13" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:14">
+<p>« Disk drives put suspect bad sectors &ldquo;on probation&rdquo; until they either fail permanently
+and are reallocated or continue to work without problems. » « The critical threshold for probational counts is
+also one: after the first event, drives are 16 times more likely to fail within 60 days than drives with zero
+probational counts. » — primary, same paper, section 3.5.4.&#160;<a href="#fnref:14" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:15">
+<p>« continuous writing of large amounts of data is noticeably slower than with CMR drives. »
+« shingled recording writes new tracks that overlap part of the previously written magnetic track,
+leaving the previous track narrower and allowing higher track density. » « writing to one track also overwrites
+an adjacent track. » « If adjacent tracks contain valid data, they must be rewritten as well. » « Conventional
+hard disk drives record data by writing non-overlapping concentric magnetic tracks » « A device-managed or
+drive-managed drive appears to the host identically to a non-shingled drive. » — secondary,
+<a href="https://en.wikipedia.org/wiki/Shingled_magnetic_recording">Wikipedia, Shingled magnetic recording</a>, read on
+2026-10-09.&#160;<a href="#fnref:15" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref1:15" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref2:15" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref3:15" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref4:15" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:16">
+<p>« Drive-Managed SMR (Shingled magnetic recording) Technology », model numbers « MQ04ABD200 »
+and « MQ04ABF100 » — primary,
+<a href="https://toshiba.semicon-storage.com/us/storage/product/internal-specialty/pc/articles/mq04ab-series.html">MQ04 Series</a>,
+Toshiba, read on 2026-10-09.&#160;<a href="#fnref:16" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:17">
+<p>« Number of power-off or emergency retract cycles. » — secondary,
+<a href="https://en.wikipedia.org/wiki/Self-Monitoring,_Analysis_and_Reporting_Technology">Wikipedia, S.M.A.R.T.</a>,
+attribute 192.&#160;<a href="#fnref:17" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:18">
+<p>« It is suitable for ultra-portable laptop and notebook PCs » « MTTF 600,000 h » « Temperature
+Operating 0 °C to 60 °C » « This drive uses 5V
+power only. 3.3V and 12V powe are not used. » — primary,
+<a href="https://toshiba.semicon-storage.com/content/dam/toshiba-ss-v2/master/en/storage/product/internal-specialty/cHDD-MQ04AB_Product-Manual.pdf">MQ04AB manual</a>,
+Toshiba, Rev. 01, Feb 2018, read on 2026-10-09.&#160;<a href="#fnref:18" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref1:18" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:19">
+<p>« our 3-month, 6-months and 1-year data points do seem to indicate a noticeable influence
+of infant mortality phenomena, with 1-year AFR dropping significantly from the AFR observed in the first three
+months. » — primary, Pinheiro, Weber and Barroso, same paper as above, section 3.1.&#160;<a href="#fnref:19" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:20">
+<p>« only very young and very old age groups appear to show the expected behavior. After
+the first year, the AFR of high utilization drives is at most moderately higher than that of low utilization
+drives. » — primary, same paper, section 3.3.&#160;<a href="#fnref:20" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:21">
+<p>« The figure shows that failures do not increase when the average temperature increases. »
+« Only at very high temperatures is there a slight reversal » — primary, same paper, section 3.4.&#160;<a href="#fnref:21" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:22">
+<p>« The 2013 data looks the closest to a true bathtub curve » « the 2021 data shows fewer
+early failures and a lower failure rate for more years » — primary, Backblaze,
+<a href="https://www.backblaze.com/blog/are-hard-drives-getting-better-lets-revisit-the-bathtub-curve/">Are Hard Drives Getting Better?</a>,
+read on 2026-10-09.&#160;<a href="#fnref:22" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:23">
+<p>« While business critical enterprise drives are designed for 24 hours per day, 7 days a
+week, 365 days a year (24/7/365 or 24/7) continuous operation, the operation duty of client drives may be
+limited, i.e. 8 or 16 hours per day for dedicated hard disk drives for desktop or laptop computers. » « Within the
+warranty period, a drive manufacturer estimates that a population of drives will not exceed a specified failure
+rate. Again, upon the condition that operating duty and other environmental constraints are adhered to. »
+« Typical rated workloads are up to 55 TB/year for client devices and up to 550 TB/year for enterprise/server
+drives. » — primary,
+<a href="https://toshiba.semicon-storage.com/content/dam/toshiba-ss-v3/master/en/storage/technology-center/whitepaper-reliability-of-ehdd-e-201509.pdf">Reliability of Enterprise Hard Disk Drives</a>,
+Toshiba white paper, September 2015, sections 1.1, 1.3 and 2.2, read on 2026-10-10.&#160;<a href="#fnref:23" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref1:23" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:24">
+<p>« WD Red Plus hard drives are designed for systems that operate 24x7 » « Recording technology
+CMR » « Workload rate (TB/year) 180 » « MTBF (hours) 1,000,000 » « 12VDC ±5% (A, peak) » — primary,
+<a href="https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-red-plus-hdd/product-brief-western-digital-wd-red-plus-hdd.pdf">WD Red Plus brief</a>,
+Western Digital, March 2025, read on 2026-10-09.&#160;<a href="#fnref:24" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:25">
+<p>« Scrub is a validation pass over all filesystem data and metadata that detects data checksum
+errors » … « It can only detect filesystem damage using the checksum validation, and it can only repair
+filesystem damage by copying from other known good replicas. » — primary,
+<a href="https://btrfs.readthedocs.io/en/latest/Scrub.html">btrfs docs, Scrub</a>.&#160;<a href="#fnref:25" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref1:25" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:26">
+<p>« The source filesystem must be clean » … « The exact estimate of the required space cannot
+be foretold » … « If you are going to perform rollback to the original filesystem, you should not execute btrfs
+balance » … « Always consider if a mkfs and file copy would not be a better option than the in-place
+conversion » — primary, <a href="https://btrfs.readthedocs.io/en/latest/btrfs-convert.html">btrfs docs, btrfs-convert</a>.&#160;<a href="#fnref:26" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a>&#160;<a href="#fnref1:26" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:27">
+<p>« The special word/mountpoint &ldquo;auto&rdquo; will evaluate all mounted btrfs filesystems » …
+BTRFS_SCRUB_PERIOD=&ldquo;monthly&rdquo; … BTRFS_SCRUB_PRIORITY=&ldquo;idle&rdquo; — primary,
+<a href="https://github.com/kdave/btrfsmaintenance/blob/master/sysconfig.btrfsmaintenance">btrfsmaintenance&rsquo;s default config</a>.&#160;<a href="#fnref:27" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:28">
+<p>« An important threat to reliable storage of data is silent data corruption. » … « We analyze
+corruption instances recorded in production storage systems containing a total of 1.53 million disk drives, over
+a period of 41 months. » … « We find more than 400,000 instances of checksum mismatches over the 41-month
+period. » … « nearline disks (and their adapters) develop checksum mismatches an order of magnitude more often
+than enterprise class disk drives » — primary, Bairavasundaram et al.,
+<a href="https://www.usenix.org/conference/fast-08/analysis-data-corruption-storage-stack">An Analysis of Data Corruption in the Storage Stack, FAST'08</a>, abstract.&#160;<a href="#fnref:28" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:29">
+<p>« Starting in early 2012, metadata checksums were added to all major ext4 and jbd2 data
+structures. The associated feature flag is metadata_csum. » — primary,
+<a href="https://docs.kernel.org/filesystems/ext4/checksums.html">kernel docs, ext4 Checksums</a>.&#160;<a href="#fnref:29" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+<li id="fn:30">
+<p>« #define HARDWARE_ERROR      0x04 » — primary,
+<a href="https://github.com/torvalds/linux/blob/master/include/scsi/scsi_proto.h">Linux include/scsi/scsi_proto.h</a>;
+« SENSE_CODE(0x4400, &ldquo;Internal target failure&rdquo;) » — primary,
+<a href="https://github.com/torvalds/linux/blob/master/drivers/scsi/sense_codes.h">Linux drivers/scsi/sense_codes.h</a>.&#160;<a href="#fnref:30" class="footnote-backref" role="doc-backlink">&#x21a9;&#xfe0e;</a></p>
+</li>
+</ol>
+</div>
+      </div>
+	  <aside class="date"><time>Last updated: 28 Nov 2026</time></aside>
+	  <aside class="date"><time>Published&nbsp;&nbsp;&nbsp;: 07 Oct 2026</time></aside>
+    </div>
+  </div>
+</div>
+
+<script src="/braindump/js/URI.js" type="text/javascript"></script>
+
+<script src="/braindump/js/page.js" type="text/javascript"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>
