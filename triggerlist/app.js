@@ -1,4 +1,4 @@
-// [[id:4f21ee3e-33b2-40ec-aae8-d45eb8fb38cf][How it all fits together:10]]
+// [[id:4f21ee3e-33b2-40ec-aae8-d45eb8fb38cf::app-js-prod-file][app-js-prod-file]]
 import { render, html, svg } from 'uhtml';
 import { get, set, del } from 'idb-keyval';
 
@@ -315,7 +315,33 @@ function flashItem(id){
             [{ boxShadow: '0 0 0 3px #f6c453' }, { boxShadow: '0 0 0 0 rgba(246,196,83,0)' }],
             { duration: 500, easing: 'ease-out' })));
 }
-function toggleHideChecked(){ hideChecked = !hideChecked; paint(); }
+function rowsOf(id){ return [...document.querySelectorAll('li[data-item="' + CSS.escape(id) + '"]')]; }
+
+function rowInSight(leftOnly){
+    const middle = innerHeight / 2;
+    let best = null;
+    for(const el of document.querySelectorAll('li[data-item]')){
+        if(leftOnly && el.classList.contains('done')) continue;
+        const { top, height } = el.getBoundingClientRect();
+        if(!height) continue;
+        const away = Math.abs(top + height / 2 - middle);
+        if(!best || away < best.away) best = { el, top, height, away };
+    }
+    if(!best) return null;
+    const id = best.el.dataset.item;
+    const onScreen = best.top >= 0 && best.top + best.height <= innerHeight;
+    return { id, rank: rowsOf(id).indexOf(best.el), top: onScreen ? best.top : middle - best.height / 2 };
+}
+
+function toggleHideChecked(){
+    const seen = rowInSight(!hideChecked);
+    hideChecked = !hideChecked;
+    paint();
+    const row = seen && rowsOf(seen.id)[seen.rank];
+    if(!row) return;
+    scrollBy(0, row.getBoundingClientRect().top - seen.top);
+    flashItem(seen.id);
+}
 function collapseThenCheck(itemId){
     const rows = [...document.querySelectorAll('[data-item="' + CSS.escape(itemId) + '"]')];
     if(!rows.length){ applyCheck(itemId, true); return; }
@@ -1144,4 +1170,4 @@ function viewingBar(){
       </span>
     </div>`;
 }
-// How it all fits together:10 ends here
+// app-js-prod-file ends here
