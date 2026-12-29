@@ -427,8 +427,12 @@ function submitAdd(target, sel){
     else addItem(val, target === ':untagged' ? '' : target);
     box.focus();
 }
+let pressedOutOf = null;
 document.addEventListener('pointerdown', e => {
-    if(adding && !editMode && !e.target.closest('.section-add')) closeAdd();
+    pressedOutOf = !editMode && !e.target.closest('.section-add') ? adding : null;
+});
+document.addEventListener('click', () => {
+    if(pressedOutOf && pressedOutOf === adding) closeAdd();
 });
 function addSuggestions(){
     const q = slug(addText);
@@ -451,7 +455,8 @@ function addField(target, placeholder, submitLabel){
       <div class="section-add">
         <div class="add">
           <input class="section-add-input" placeholder=${placeholder}
-                 oninput=${e => { addText = e.target.value; paint(); }}
+                 oninput=${e => { addText = e.target.value; paint();
+                                  e.target.closest('.section-add').scrollIntoView({ block: 'nearest' }); }}
                  onkeydown=${e => e.key === 'Enter' ? submitAdd(target)
                                 : e.key === 'Escape' ? closeAdd() : null}>
           <button aria-label=${submitLabel} onclick=${() => submitAdd(target)}>+</button>
